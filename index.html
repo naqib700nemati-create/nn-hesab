@@ -123,7 +123,7 @@ let D,T='home',Q='',PF='c',E,U=null;
 function load(){try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 D=D||{s:{name:'نام شرکت',cur:'؋',lc:'مشتری',li:'جنس'},items:[],parties:[],docs:[],pays:[],exps:[],seq:1,notifs:[]};
 D.ships=D.ships||[];D.projs=D.projs||[];D.users=D.users||[];D.notifs=D.notifs||[]}
-const APPV='4.3';
+const APPV='4.4';
 const IDB={db:null,open(cb){try{const r=indexedDB.open('nnhesab',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>{IDB.db=r.result;cb()};r.onerror=()=>cb();r.onblocked=()=>cb()}catch(e){cb()}},
 put(v){try{IDB.db&&IDB.db.transaction('k','readwrite').objectStore('k').put(v,'D')}catch(e){}},
 clear(){IDB.delK('D')},
@@ -185,7 +185,10 @@ const isA=()=>U&&U.role=='admin',isS=()=>U&&U.role=='seller';
 const tabsFor=()=>TABS.filter(t=>t[0]=='help'||((t[0]!='co'||D.s.imp||D.s.con)&&(isA()||(U.role=='acct'?t[0]!='set':['inv','items','parties'].includes(t[0])))));
 const rnd=n=>{let r='',c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';for(let i=0;i<n;i++)r+=c[Math.floor(Math.random()*c.length)];return r};
 function migD(){D.jr=D.jr||[];D.notifs=D.notifs||[];(D.users||[]).forEach(u=>{if(!u.rd)u.rd=[]});
-if(!D.ns){D.notifs.unshift({id:id(),title:SEED_NOTIF_TITLE,body:SEED_NOTIF_BODY,date:today(),type:'info',important:1});D.ns=1;save()}
+if(!D.seenN){D.seenN=D.ns?['n1']:[]}
+let newN=0;
+NOTICES.forEach(n=>{if(!D.seenN.includes(n.id)){D.notifs.unshift({id:id(),title:n.title,body:n.body,date:today(),type:'info',important:n.important?1:0});D.seenN.push(n.id);newN=1}});
+D.ns=1;if(newN)save();
 if((D.v||0)>=3)return;
 D.docs.forEach(d=>{if(d.cur=='USD'&&d.rate){d.total=Math.round(d.total/d.rate*100)/100;d.paid=Math.round((d.paid||0)/d.rate*100)/100}});
 D.pays.forEach(y=>{if(y.cur)return;const d=y.doc&&D.docs.find(x=>x.id==y.doc);
@@ -228,6 +231,10 @@ const SEED_NOTIF_BODY=`\u0645\u0634\u062a\u0631\u06cc\u0627\u0646 \u06af\u0631\u
 \u0627\u0632 \u0627\u0639\u062a\u0645\u0627\u062f \u0648 \u0647\u0645\u0631\u0627\u0647\u06cc \u0634\u0645\u0627 \u0633\u067e\u0627\u0633\u06af\u0632\u0627\u0631\u06cc\u0645.
 
 \u062a\u06cc\u0645 NN \u062d\u0633\u0627\u0628`;
+const NOTICES=[{id:'n1',title:SEED_NOTIF_TITLE,body:SEED_NOTIF_BODY,important:1}
+/* برای اطلاعیه تازه: یک ردیف دیگر همین‌جا اضافه کن، با id تازه (مثلاً 'n2') که قبلاً استفاده نشده */
+];
+
 const unreadCount=u=>u?D.notifs.filter(n=>!(u.rd||[]).includes(n.id)).length:0;
 function notifAdd(title,body,important){D.notifs.unshift({id:id(),title,body,date:today(),type:'info',important:important?1:0});save();renderBell()}
 function renderBell(){const b=$('#bl');if(!U){b.style.display='none';return}b.style.display='';const n=unreadCount(U);$('#blb').textContent=n>9?'9+':String(n);$('#blb').className='bdg'+(n?' on':'')}
