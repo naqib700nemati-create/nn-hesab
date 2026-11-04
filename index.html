@@ -9,8 +9,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>NN حساب</title>
 <style>
-:root{--bg:#eaf3f5;--card:#fff;--ink:#14282b;--mut:#4a5a63;--ac:#0e8a79;--ac2:#06534a;--acf:#fff;--bad:#b3411e;--ln:#d7e0e6;--k-cash:#0e9b84;--k-cash2:#077b68;--k-sale:#19b87c;--k-sale2:#0e8a5c;--k-profit:#8b5cf6;--k-profit2:#6333d6;--k-debt:#f3923a;--k-debt2:#d8721a;--k-items:#3f93ec;--k-items2:#1b6fc9}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1a1a;--card:#182524;--ink:#e6efec;--mut:#92a8a5;--ac:#20b49f;--ac2:#06302f;--acf:#08201d;--bad:#ff8a65;--ln:#2a3b3a}}
+:root{--bg:#f3f6fb;--card:#fff;--ink:#1b2537;--mut:#64748b;--ac:#2f6fed;--ac2:#1a4fc4;--acf:#fff;--bad:#e5484d;--ln:#e4e9f2;--k-cash:#2176f0;--k-cash2:#0f4fb0;--k-sale:#17a957;--k-sale2:#0e7d3f;--k-profit:#8b5cf6;--k-profit2:#6d33d6;--k-debt:#f5990f;--k-debt2:#c6760a;--k-items:#0ea5c4;--k-items2:#0a7f98}
+@media(prefers-color-scheme:dark){:root{--bg:#101729;--card:#17203a;--ink:#eef1f8;--mut:#93a0bf;--ac:#5b8ff2;--ac2:#2f6fed;--acf:#fff;--bad:#ff6b6b;--ln:#263253}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.55 Vazirmatn,"Noto Naskh Arabic",Tahoma,sans-serif;padding-bottom:96px}
 @media(max-width:640px){body{padding-bottom:150px}}
@@ -123,7 +123,7 @@ let D,T='home',Q='',PF='c',E,U=null;
 function load(){try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 D=D||{s:{name:'نام شرکت',cur:'؋',lc:'مشتری',li:'جنس'},items:[],parties:[],docs:[],pays:[],exps:[],seq:1,notifs:[]};
 D.ships=D.ships||[];D.projs=D.projs||[];D.users=D.users||[];D.notifs=D.notifs||[]}
-const APPV='4.4';
+const APPV='4.5';
 const IDB={db:null,open(cb){try{const r=indexedDB.open('nnhesab',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>{IDB.db=r.result;cb()};r.onerror=()=>cb();r.onblocked=()=>cb()}catch(e){cb()}},
 put(v){try{IDB.db&&IDB.db.transaction('k','readwrite').objectStore('k').put(v,'D')}catch(e){}},
 clear(){IDB.delK('D')},
@@ -147,7 +147,7 @@ const bal=p=>balC(p,'AFN'),balU=p=>balC(p,'USD');
 const mny=(a,u)=>{const t=[];if(Math.abs(a)>0.004)t.push(f(a)+' '+cur());if(Math.abs(u)>0.004)t.push(f(u)+' $');return t.join(' + ')||'0'};
 const balTxt=p=>mny(bal(p),balU(p));
 const owes=p=>bal(p)>0.005||balU(p)>0.005;
-function avColor(t){const COL=['#19b87c','#8b5cf6','#f3923a','#3f93ec','#e2355a','#0e8a79','#d8721a'];let h=0;t=String(t||'');for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return COL[h%COL.length]}
+function avColor(t){const COL=['#17a957','#8b5cf6','#f5990f','#2f6fed','#e2355a','#0e8a79','#d8721a'];let h=0;t=String(t||'');for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return COL[h%COL.length]}
 const initial=t=>String(t||'؟').trim().charAt(0).toUpperCase();
 const avatar=t=>'<div class="av" style="background:'+avColor(t)+'">'+esc(initial(t))+'</div>';
 const sumPos=L=>({a:sum(L,p=>Math.max(bal(p),0)),u:sum(L,p=>Math.max(balU(p),0))});
@@ -259,7 +259,7 @@ function resetAll(){if(confirm('همه اطلاعات و کاربران پاک �
 const V={};
 /* ===== داشبورد: خلاصه مالی (نمودار دایره‌ای)، آخرین فاکتورها، آخرین فعالیت‌ها ===== */
 function finSummary(){const m=pm(today()),rp=repData(x=>pm(x)==m),P=[rp.sales,rp.buys,rp.exp,Math.max(rp.profit-rp.exp,0)];
-const T=P.reduce((a,b)=>a+b,0);if(!T)return '';const COL=['#0e9b84','#7c57e0','#ef5b6a','#f3923a'];let acc=0;
+const T=P.reduce((a,b)=>a+b,0);if(!T)return '';const COL=['#17a957','#8b5cf6','#e5484d','#f5990f'];let acc=0;
 const stops=P.map((v,i)=>{const a0=acc/T*360;acc+=v;const a1=acc/T*360;return COL[i]+' '+a0.toFixed(1)+'deg '+a1.toFixed(1)+'deg'}).join(',');
 const lbl=[['فروش',rp.sales],['خرید',rp.buys],['مصارف',rp.exp],['سود خالص',rp.net]];
 return '<div class="c"><b>خلاصه وضعیت مالی (ماه '+pml(m)+')</b><div style="display:flex;align-items:center;gap:16px;margin-top:8px;flex-wrap:wrap">'
