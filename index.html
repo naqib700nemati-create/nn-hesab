@@ -200,6 +200,11 @@ body.lgn{padding:0;background:linear-gradient(135deg,#e6f5f1,#f5faf9 55%,#e4f0f5
 .cr{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--ln);font-size:14px}.cr>span{flex:1;min-width:0}.cr:last-of-type{border-bottom:0}.cr .x{border:0;background:none;color:var(--mut);cursor:pointer;font-size:15px;padding:4px 6px;border-radius:8px}.cr .x:hover{background:var(--bg);color:var(--bad)}
 .rh{margin:14px 0 4px;padding-bottom:4px;border-bottom:2px solid var(--ln);font-weight:800;color:var(--ac2)}
 @media(max-width:859px){.cgrid{grid-template-columns:1fr}}
+.fqcap{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-radius:16px;padding:14px 16px;margin:10px 0}.fqcap small{color:rgba(255,255,255,.88);display:block}.fqcap b{display:block;font-size:28px}
+.fqnet{margin-top:12px;border-radius:16px;padding:14px 16px;background:rgba(23,163,138,.13);color:#0b6b57}.fqnet.neg{background:rgba(229,72,77,.13);color:#c4262c}.fqnet b{display:block;font-size:26px}.fqnet small{display:block;opacity:.85}
+.fqr{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--ln);flex-wrap:wrap}.fqr>span:first-child{flex:1;min-width:190px}.fqc{border:1.5px solid var(--bad)}.fqc>b{color:var(--bad)}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:10px;box-shadow:none;text-decoration:none;display:inline-block}
+nav button{position:relative}.fqb2{position:absolute;top:2px;left:20%;background:#e5484d;color:#fff;border-radius:9px;min-width:18px;padding:0 5px;font:700 11px/18px Tahoma,sans-serif;text-align:center;font-style:normal}
 </style>
 </head>
 <body>
@@ -215,7 +220,7 @@ let D,T='home',Q='',PF='c',E,U=null;
 function load(){try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 D=D||{s:{name:'نام شرکت',cur:'؋',lc:'مشتری',li:'جنس'},items:[],parties:[],docs:[],pays:[],exps:[],seq:1,notifs:[]};
 D.ships=D.ships||[];D.projs=D.projs||[];D.users=D.users||[];D.notifs=D.notifs||[]}
-const APPV='5.2';
+const APPV='5.3';
 const IDB={db:null,open(cb){try{const r=indexedDB.open('nnhesab',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>{IDB.db=r.result;cb()};r.onerror=()=>cb();r.onblocked=()=>cb()}catch(e){cb()}},
 put(v){try{IDB.db&&IDB.db.transaction('k','readwrite').objectStore('k').put(v,'D')}catch(e){}},
 clear(){IDB.delK('D')},
@@ -245,7 +250,7 @@ const avatar=t=>'<div class="av" style="background:'+avColor(t)+'">'+esc(initial
 const sumPos=L=>({a:sum(L,p=>Math.max(bal(p),0)),u:sum(L,p=>Math.max(balU(p),0))});
 const cash=c=>D.pays.reduce((a,y)=>a+((y.nc||(y.cur||'AFN')!=(c||'AFN'))?0:(y.dir=='in'?y.amount:-y.amount)),0)-D.exps.reduce((a,e)=>a+((e.cur||'AFN')==(c||'AFN')?e.amount:0),0)+(D.jr||[]).reduce((a,e)=>a+((e.c||'AFN')==(c||'AFN')?e.lines.reduce((b,l)=>b+(l.a=='1001'?(+l.dr||0)-(+l.cr||0):0),0):0),0);
 const cashU=()=>cash('USD');
-const tlab=d=>({sale:'فروش',purchase:d.ext?'خرید از بیرون':'خرید',return:'مرجوعی',sample:d.own?'برداشت شخصی':'سمپل'})[d.type]||'';
+const tlab=d=>({sale:'فروش',purchase:d.ext?'خرید از بیرون':'خرید',lend:'قرض دادن',borrow:'قرض گرفتن',return:'مرجوعی',sample:d.own?'برداشت شخصی':'سمپل'})[d.type]||'';
 const pname=i=>{const p=D.parties.find(x=>x.id==i);return p?p.name:'نقدی'};
 const iname=i=>{const p=D.items.find(x=>x.id==i);return p?p.name:'؟'};
 const sum=(a,fn)=>a.reduce((s,x)=>s+fn(x),0);
@@ -808,8 +813,8 @@ D.docs.forEach(d=>EVQ.push({date:d.date,ord:d.id,run:()=>{const c=d.cur=='USD'?'
 if(d.type=='sale'){add(s_,d.date,ref,'فروش',P,r,[['1100',P,c,T,0],['4000',null,c,0,T]]);add(s_,d.date,ref,'بهای تمام‌شده',P,1,[['5000',null,'AFN',cost,0],['1200',null,'AFN',0,cost]])}
 else if(d.type=='return'){add(s_,d.date,ref,'مرجوعی',P,r,[['4010',null,c,T,0],['1100',P,c,0,T]]);add(s_,d.date,ref,'برگشت جنس به گدام',P,1,[['1200',null,'AFN',cost,0],['5000',null,'AFN',0,cost]])}
 else if(d.type=='purchase'){if(c=='AFN')add(s_,d.date,ref,'خرید',P,1,[['1200',null,'AFN',T,0],['2001',P,'AFN',0,T]]);else{const b=Math.round(T*r*100)/100;add(s_,d.date,ref,'خرید دالری',P,r,[['1200',null,'AFN',b,0],['2900',null,'AFN',0,b],['2900',null,'USD',T,0],['2001',P,'USD',0,T]])}}
-else if(d.type=='sample')add(s_,d.date,ref,'سمپل رایگان',P,1,[['5100',P,'AFN',cost,0],['1200',null,'AFN',0,cost]])}}));
-D.pays.forEach(y=>EVQ.push({date:y.date,ord:y.id,run:()=>{const c=y.cur=='USD'?'USD':'AFN',A=+y.amount||0,pa=y.party?D.parties.find(p=>p.id==y.party):null,dd=y.doc?D.docs.find(x=>x.id==y.doc):null,
+else if(d.type=='sample')add(s_,d.date,ref,'سمپل رایگان',P,1,[['5100',P,'AFN',cost,0],['1200',null,'AFN',0,cost]]);else if(d.type=='lend')add(s_,d.date,ref,'قرض دادن پول'+(d.note?' - '+d.note:''),P,1,[['1100',P,'AFN',T,0],['1001',null,'AFN',0,T]]);else if(d.type=='borrow')add(s_,d.date,ref,'قرض گرفتن پول'+(d.note?' - '+d.note:''),P,1,[['1001',null,'AFN',T,0],['2001',P,'AFN',0,T]])}}));
+D.pays.forEach(y=>EVQ.push({date:y.date,ord:y.id,run:()=>{if(y.ln)return;const c=y.cur=='USD'?'USD':'AFN',A=+y.amount||0,pa=y.party?D.parties.find(p=>p.id==y.party):null,dd=y.doc?D.docs.find(x=>x.id==y.doc):null,
 acct=pa?(pa.type=='s'?'2001':'1100'):(dd?(dd.type=='purchase'?'2001':'1100'):null),cash_=y.nc?'1090':'1001',inn=y.dir=='in',P=y.party||null,other=acct||(inn?'4900':'5900');
 add('p'+y.id,y.date,y.no||'رسید',(inn?'دریافت پول':'پرداخت پول')+(y.nc?' (قدیمی)':'')+(y.note?' - '+y.note:''),P,c=='USD'?RT():1,inn?[[cash_,null,c,A,0],[other,acct?P:null,c,0,A]]:[[other,acct?P:null,c,A,0],[cash_,null,c,0,A]])}}));
 D.exps.forEach(e=>EVQ.push({date:e.date,ord:e.id,run:()=>{const A=+e.amount||0,c=e.cur=='USD'?'USD':'AFN',r=c=='USD'?(+e.rate||RT()):1,B=Math.round(A*r*100)/100,cap=D.ships.some(x=>x.kind!='exp'&&x.costs.some(k=>k.id==e.id)),ex=cap?'1200':'5200',ds=e.cat+(e.note?' - '+e.note:'');
@@ -1186,7 +1191,7 @@ return '<div class="c"><b>خلاصه وضعیت مالی</b> <small>(ماه '+pm
 function latestInv(){const L=D.docs.slice().sort((a,b)=>b.id-a.id).slice(0,6);
 return '<div class="c"><b>آخرین فاکتورها</b>'+(L.length?'<table class="tb"><thead><tr><th>شماره</th><th>'+esc(D.s.lc)+'</th><th>تاریخ</th><th>مبلغ</th></tr></thead><tbody>'+L.map(d=>'<tr onclick="viewDoc('+d.id+')"><td>'+esc(d.no)+'</td><td>'+esc(pname(d.party))+'</td><td>'+fd(d.date)+'</td><td><b>'+f(d.total)+'</b> '+cs(d.cur)+'</td></tr>').join('')+'</tbody></table>':'<div class="m" style="padding:12px 0">هنوز فاکتوری ثبت نشده.</div>')+'</div>'}
 function activity(){const ev=[],C={cart:'#17a38a',box:'#7c5cf0',return:'#ef4a5f',gift:'#f59e0b',cash:'#2f80ed',user:'#0e8a79',inbox:'#f59e0b'};
-D.docs.forEach(d=>ev.push({id:d.id,t:tlab(d)+' '+(d.type=='purchase'?'از':'به')+' '+pname(d.party),ic:d.type=='sale'?'cart':d.type=='purchase'?'box':d.type=='return'?'return':'gift',tm:tmOf(d)}));
+D.docs.forEach(d=>ev.push({id:d.id,t:tlab(d)+' '+(d.type=='purchase'||d.type=='borrow'?'از':'به')+' '+pname(d.party),ic:d.type=='lend'||d.type=='borrow'?'cash':d.type=='sale'?'cart':d.type=='purchase'?'box':d.type=='return'?'return':'gift',tm:tmOf(d)}));
 D.pays.forEach(y=>ev.push({id:y.id,t:(y.dir=='in'?'دریافت پول از ':'پرداخت پول به ')+pname(y.party),ic:'cash',tm:tmOf(y)}));
 D.parties.forEach(p=>ev.push({id:p.id,t:'افزودن '+(p.type=='c'?esc(D.s.lc):'تمویل‌کننده')+' تازه: '+esc(p.name),ic:'user',tm:''}));
 D.items.forEach(i=>ev.push({id:i.id,t:'افزودن '+esc(D.s.li)+' تازه: '+esc(i.name),ic:'inbox',tm:''}));
@@ -1197,7 +1202,7 @@ const ts=sum(sd.filter(A),d=>d.total)-sum(rd.filter(A),d=>d.total),tsU=sum(sd.fi
 const kp=(cl,c,icn,t,a,u,unit)=>'<div class="kp '+cl+'" style="--c:'+c+'"><div class="ki">'+ic(icn)+'</div><div><small>'+t+'</small><b>'+f(a)+' <i>'+(unit||cur())+'</i></b>'+(u?'<small>'+f(u)+' $</small>':'')+'</div></div>';
 const hero='<div class="hero"><div class="r"><div><small>موجودی صندوق</small><b>'+f(cash())+' '+cur()+'</b>'+(cashU()?'<small>'+f(cashU())+' $</small>':'')+'</div><div class="ic" style="width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center">'+ic('wallet')+'</div></div></div>';
 const dbq='<div class="dbh"><h2>داشبورد</h2><div class="dbq"><button class="btn" onclick="quick()">'+ic('cart')+'فروش سریع</button><button class="btn g2" onclick="newDoc(\'sale\')">'+ic('invoice')+'فروش با فاکتور</button><button class="btn g2" onclick="newDoc(\'purchase\')">'+ic('box')+'خرید جدید</button></div></div>';
-return '<div class="nts">'+licNote()+bkNote()+'</div>'+dbq+hero+'<div class="kg">'+kp('kc','var(--k-cash)','wallet','موجودی صندوق',cash(),cashU())+kp('','var(--k-sale)','cart','فروش امروز',ts,tsU)+kp('','var(--k-profit)','trend','فایده امروز (تخمینی)',pr,0)+kp('','var(--k-debt)','users','طلب از '+esc(D.s.lc)+'‌ها',rc.a,rc.u)+kp('kpm','var(--k-items)','box','تعداد '+esc(D.s.li)+'‌ها',D.items.length,0,'قلم')+'</div>'
+return '<div class="nts">'+licNote()+bkNote()+'</div>'+fqCard()+dbq+hero+'<div class="kg">'+kp('kc','var(--k-cash)','wallet','موجودی صندوق',cash(),cashU())+kp('','var(--k-sale)','cart','فروش امروز',ts,tsU)+kp('','var(--k-profit)','trend','فایده امروز (تخمینی)',pr,0)+kp('','var(--k-debt)','users','طلب از '+esc(D.s.lc)+'‌ها',rc.a,rc.u)+kp('kpm','var(--k-items)','box','تعداد '+esc(D.s.li)+'‌ها',D.items.length,0,'قلم')+'</div>'
 +'<div class="qaw">'+quickActions()+'</div><div class="g2c">'+chart7()+finSummary()+'</div><div class="g2c">'+latestInv()+activity()+'</div>'
 +'<div class="g2c"><div class="c"><b>کمبود موجودی ('+low.length+')</b>'+(low.length?low.slice(0,8).map(i=>'<div class="r m" style="padding:5px 0"><span>'+esc(i.name)+'</span><span class="bad">'+f(stock(i))+'</span></div>').join(''):'<div class="m" style="padding:8px 0">همه چیز کافی است.</div>')+'</div>'
 +'<div class="c"><div class="r"><span>قرض به تمویل‌کننده‌ها</span><b>'+mny(py.a,py.u)+'</b></div><div class="r" style="margin-top:8px"><span>تعداد '+esc(D.s.li)+'‌ها</span><b>'+f(D.items.length)+' قلم</b></div>'+(mgr?'<div class="bar"><button class="btn g2" onclick="T=\'rep\';render()">گزارش ماهانه</button><button class="btn g2" onclick="T=\'acc\';render()">حسابداری</button></div>':'')+'</div></div>'+foot()};
@@ -1251,6 +1256,60 @@ if(!it&&enter)it=D.items.find(i=>isKg(i)&&String(i.name).toLowerCase().includes(
 if(!it){if(enter||/^\d{6,}$/.test(q)){e.value='';pBeep(0);$('#rs').innerHTML='<b class="bad">«'+esc(q)+'» در برنامه نیست</b>'}return}
 e.value='';if(!isKg(it)){pBeep(0);$('#rs').innerHTML='<b class="bad">'+esc(it.name)+' واحد «کیلو» ندارد؛ این جنس را از فروش سریع (اسکن) بفروشید.</b>';return}
 $('#ri').value=it.id;pBeep(1);retU('a');const a=$('#ra');if(a)a.focus()}
+
+/* ===== مرحله ۵: قرضدارها، مجموعه، هوشدار پیگیری ===== */
+let FQP='m';
+const dDiff=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5);
+function fqInit(){if(!D.s.fuStart){D.s.fuStart=today();save()}}
+function fqAge(p){const t=today(),R=[];
+['AFN','USD'].forEach(c=>{const b=balC(p,c);if(b<=0.005)return;const ch=[],op=+(c=='USD'?p.openU:p.open)||0;if(op>0)ch.push({k:'0',d:D.s.fuStart||t,a:op});
+let paid=sum(D.pays.filter(y=>y.party==p.id&&(y.cur||'AFN')==c),y=>y.amount);
+D.docs.filter(d=>d.party==p.id&&(d.cur||'AFN')==c).forEach(d=>{if(d.type=='return')paid+=d.total;else ch.push({k:d.date+String(d.id),d:d.date,a:d.total})});
+ch.sort((x,y)=>x.k<y.k?-1:x.k>y.k?1:0);let old=ch.length?ch[ch.length-1].d:t;for(const x of ch){if(paid>=x.a-0.005)paid-=x.a;else{old=x.d;break}}R.push(old)});
+if(!R.length)return null;const d=R.sort()[0];return {date:d,days:dDiff(d,t),txt:balTxt(p)}}
+function fqAlerts(){fqInit();const t=today(),fu=D.s.fu||{},L=[];D.parties.forEach(p=>{if(!owes(p))return;const a=fqAge(p);if(!a||a.days<5)return;if((fu[p.id]||'')>t)return;L.push({p,a,sup:p.type=='s'})});return L.sort((x,y)=>y.a.days-x.a.days)}
+function fqDone(i){D.s.fu=D.s.fu||{};D.s.fu[i]=new Date(afNow()+5*864e5).toISOString().slice(0,10);save();render(1);toast('۵ روز دیگر دوباره یادآوری می‌شود')}
+function fqCard(cp){const L=fqAlerts();if(!L.length)return '';
+return '<div class="c fqc"><b>🔔 هوشدار پیگیری قرض ('+L.length+')</b>'+L.slice(0,cp?4:60).map(x=>{const p=x.p,m=x.sup?'به «'+esc(p.name)+'» مبلغ <b>'+x.a.txt+'</b> قرضدار هستیم ('+x.a.days+' روز) — باید پرداخت شود.':'«'+esc(p.name)+'» با مبلغ <b>'+x.a.txt+'</b> قرضدار است ('+x.a.days+' روز گذشته) — باید پیگیری شود.',
+pn=String(p.phone||'').replace(/\D/g,''),wa=pn.length>=9?(pn[0]=='0'?'93'+pn.slice(1):pn.slice(0,2)=='93'?pn:'93'+pn):'';
+return '<div class="fqr"><span>'+m+(p.phone?'<br><small>'+esc(p.phone)+'</small>':'')+'</span>'+(cp?'':'<span>'+(wa&&!x.sup?'<a class="btn g2 sm" target="_blank" href="https://wa.me/'+wa+'?text='+encodeURIComponent('سلام '+p.name+'، مبلغ '+x.a.txt+' از شما باقی است. لطفاً پرداخت کنید. '+D.s.name)+'">واتساپ</a> ':'')+'<button class="btn g2 sm" onclick="payForm('+p.id+')">'+(x.sup?'پرداخت':'دریافت')+'</button> <button class="btn sm" onclick="fqDone('+p.id+')">پیگیری شد</button></span>')+'</div>'}).join('')+'</div>'}
+function fqBadge(){document.querySelectorAll('#nv .fqb2').forEach(x=>x.remove());const n=U?fqAlerts().length:0;if(!n)return;const b=Array.prototype.find.call(document.querySelectorAll('#nv button'),x=>/T='cash'/.test(x.getAttribute('onclick')||''));if(b){const s=document.createElement('i');s.className='fqb2';s.textContent=n;b.appendChild(s)}}
+const _rn0=render;render=function(k){_rn0(k);try{fqBadge()}catch(e){}};
+const _ps1=posSide;posSide=function(){_ps1();const l=$('#pl1');if(l)l.insertAdjacentHTML('beforeend',fqCard(1))};
+function fqPer(k){FQP=k;render(1)}
+function fqSum(per){const t=today(),wk=posWeek(),mk=pm(t),ok=d=>per=='a'||(per=='t'?d==t:per=='w'?d>=wk[0].s&&d<=wk[6].s:pm(d)==mk),gp0=d=>sum(d.lines,l=>(l.price*dr(d)-(l.cost||0))*l.qty)-(d.disc||0)*dr(d),
+sd=D.docs.filter(d=>d.type=='sale'&&ok(d.date)),rd=D.docs.filter(d=>d.type=='return'&&ok(d.date)),gross=sum(sd,gp0)-sum(rd,gp0),
+st=D.docs.filter(d=>d.type=='sale'&&d.date==t),sT=sum(st,d=>d.total*dr(d))-sum(D.docs.filter(d=>d.type=='return'&&d.date==t),d=>d.total*dr(d)),
+ex=D.exps.filter(e=>ok(e.date)),sal=sum(ex.filter(e=>!e.own&&e.cat=='معاش'),eAfn),shop=sum(ex.filter(e=>!e.own&&e.cat!='معاش'),eAfn),wdc=sum(ex.filter(isWD),eAfn),pex=sum(ex.filter(isPE),eAfn),od=sum(D.docs.filter(d=>d.own&&d.type=='sample'&&ok(d.date)),pCst),dw=wdc+pex+od,net=gross-shop-sal-dw,
+sv=sum(D.items,i=>Math.max(stock(i),0)*(+i.cost||0)),sp=sum(D.items,i=>Math.max(stock(i),0)*(+i.price||0)),rc=sumPos(D.parties.filter(p=>p.type=='c')),py=sumPos(D.parties.filter(p=>p.type=='s')),
+rcA=rc.a+rc.u*RT(),pyA=py.a+py.u*RT(),cA=cash()+cashU()*RT(),cap=cA+sv+rcA-pyA,
+N={t:'امروز',w:'این هفته',m:'این ماه',a:'همه'},R=(a,b,c)=>'<div class="r m" style="padding:5px 0"><span>'+a+'</span><b style="color:var(--ink)" class="'+(c||'')+'">'+b+'</b></div>',M=n=>f(n)+' '+cur();
+return '<div class="c"><b>🧮 مجموعه</b><div class="fqcap"><small>کل سرمایه</small><b>'+M(cap)+'</b><small>صندوق '+f(cA)+' + گدام '+f(sv)+' + طلب از دیگران '+f(rcA)+' − قرض فروشگاه '+f(pyA)+'</small></div>'
++R('پول فروش امروز',M(sT))+R('قرضداری‌های خود فروشگاه (قرض ما)',M(pyA))+R('قرضدارهای دیگران از فروشگاه (طلب ما)',M(rcA))
++'<div class="bar" style="flex-wrap:wrap">'+Object.keys(N).map(k=>'<button class="btn sm '+(k==per?'':'g2')+'" onclick="fqPer(\''+k+'\')">'+N[k]+'</button>').join('')+'</div><div class="rh">دوره: '+N[per]+'</div>'
++R('فایده از فروش',M(gross))+R('جمله مصرف‌ها (بدون معاش)',M(shop))+R('جمله معاش',M(sal))+R('جمله برداشت‌ها (نقدی + جنس + مصرف شخصی)',M(dw))
++'<div class="rh">موجودی باقی‌مانده در گدام</div>'+R('با اصل قیمت (خرید)',M(sv))+R('با قیمت فروش',M(sp))+R('فایده‌ی احتمالی موجودی',M(sp-sv))
++'<div class="fqnet '+(net<0?'neg':'')+'"><small>فایده‌ی خالص ('+N[per]+')</small><b>'+(net<0?'▼ ':'▲ ')+M(net)+'</b><small>فایده از فروش − مصرف‌ها − معاش − برداشت‌ها</small></div></div>'}
+function fqSec(){const cu=D.parties.filter(p=>p.type=='c'&&owes(p)).sort((a,b)=>bal(b)-bal(a)),su=D.parties.filter(p=>p.type=='s'&&owes(p)).sort((a,b)=>bal(b)-bal(a)),
+row=(p,s)=>{const a=fqAge(p);return '<div class="fqr"><span><b>'+esc(p.name)+'</b>'+(p.phone?' <small>'+esc(p.phone)+'</small>':'')+(a?'<br><small>از '+sdt(a.date)+' · '+a.days+' روز</small>':'')+'</span><b class="'+(s?'':'bad')+'">'+balTxt(p)+'</b><button class="btn g2 sm" onclick="payForm('+p.id+')">'+(s?'پرداخت + رسید':'دریافت + رسید')+'</button></div>'},
+giv=[],tak=[];D.docs.forEach(d=>{if(!d.party)return;const un=d.total-(+d.paid||0),it=d.lines.map(l=>iname(l.item)+' ×'+f(l.qty)).join('، '),e=(k,s,a)=>({id:d.id,d:d.date,n:pname(d.party),k,s,a,c:cs(d.cur)});
+if(d.type=='lend')giv.push(e('پول',d.note||'',d.total));else if(d.type=='sale'&&un>0.005)giv.push(e('جنس',it,un));else if(d.type=='borrow')tak.push(e('پول',d.note||'',d.total));else if(d.type=='purchase'&&un>0.005)tak.push(e('جنس',it,un))});
+const T=(L)=>L.length?'<table class="tb"><thead><tr><th>تاریخ</th><th>نام</th><th>نوع</th><th>شرح</th><th>مبلغ</th></tr></thead><tbody>'+L.sort((a,b)=>b.id-a.id).slice(0,15).map(x=>'<tr onclick="viewDoc('+x.id+')"><td>'+sdt(x.d)+'</td><td><b>'+esc(x.n)+'</b></td><td>'+x.k+'</td><td>'+esc(x.s)+'</td><td><b>'+f(x.a)+'</b> '+x.c+'</td></tr>').join('')+'</tbody></table>':'<div class="m">چیزی نیست.</div>';
+return '<div class="c"><b>🤝 قرضدارها</b><div class="bar"><button class="btn" onclick="fqLendF(\'l\')">قرض دادن پول</button><button class="btn g2" onclick="fqLendF(\'b\')">قرض گرفتن پول</button></div>'
++'<div class="rh">فروشگاه قرضدار است (قرض ما)</div>'+(su.length?su.map(p=>row(p,1)).join(''):'<div class="m">قرضی نداریم.</div>')
++'<div class="rh">دیگران از فروشگاه قرضدارند (طلب ما)</div>'+(cu.length?cu.map(p=>row(p,0)).join(''):'<div class="m">قرضداری نیست.</div>')
++'<div class="rh">به کی چه قدر پول یا جنس داده شده</div>'+T(giv)+'<div class="rh">از کی چه قدر پول یا جنس گرفته شده (قرض ما)</div>'+T(tak)+'</div>'}
+function fqLendF(k){const sup=k=='b',L=D.parties.filter(p=>p.type==(sup?'s':'c'));
+modal('<h3>'+(sup?'قرض گرفتن پول':'قرض دادن پول')+'</h3><div class="m">'+(sup?'پول نقد از کسی قرض می‌گیرید: به صندوق اضافه و به قرض فروشگاه افزوده می‌شود.':'پول نقد به کسی قرض می‌دهید: از صندوق کم و به طلب شما از او افزوده می‌شود.')+'</div><label>شخص<select id="fqp" onchange="fqNew()"><option value="">— شخص تازه —</option>'+L.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('')+'</select></label><div id="fqn"><label>نام<input id="fqnm"></label><label>تلفن<input id="fqph" inputmode="tel"></label></div><label>مبلغ ('+esc(cur())+')<input id="fqa" type="number" step="any" inputmode="decimal"></label><label>توضیح<input id="fqt"></label><div class="bar"><button class="btn" onclick="fqLendS(\''+k+'\')">ذخیره و رسید</button><button class="btn g2" onclick="closeM()">لغو</button></div>')}
+function fqNew(){$('#fqn').style.display=$('#fqp').value?'none':'block'}
+function fqLendS(k){const sup=k=='b',a=+$('#fqa').value;if(!(a>0))return toast('مبلغ را بنویسید');let p=D.parties.find(x=>x.id==$('#fqp').value);
+if(!p){const nm=$('#fqnm').value.trim();if(!nm)return toast('نام شخص را بنویسید');p={id:id(),name:nm,phone:$('#fqph').value.trim(),type:sup?'s':'c',open:0};D.parties.push(p)}
+const n=id(),nt=$('#fqt').value.trim();D.docs.push({id:n,no:nextNo(sup?'قگ-':'قد-'),type:sup?'borrow':'lend',date:today(),party:p.id,lines:[],total:a,paid:0,disc:0,cur:'AFN',note:nt,by:U.id});
+D.pays.push({id:id(),date:today(),party:null,dir:sup?'in':'out',amount:a,cur:'AFN',doc:n,ln:1,note:(sup?'قرض گرفتن از ':'قرض دادن به ')+p.name});save();closeM();render(1);toast('ثبت شد');fqView(D.docs.find(x=>x.id==n))}
+function fqRec(d){const b=d.type=='borrow',p=D.parties.find(x=>x.id==d.party)||{};return '<div style="text-align:center"><h3>'+esc(D.s.name)+'</h3><b>رسید '+(b?'قرض گرفتن پول':'قرض دادن پول')+'</b></div><div class="r" style="padding:6px 0"><span>شماره</span><b>'+esc(d.no)+'</b></div><div class="r" style="padding:6px 0"><span>تاریخ</span><b>'+fd(d.date)+'</b></div><div class="r" style="padding:6px 0"><span>'+(b?'گرفته‌شده از':'داده‌شده به')+'</span><b>'+esc(p.name||'')+'</b></div><div class="r" style="padding:6px 0"><span>مبلغ</span><b>'+f(d.total)+' '+cur()+'</b></div>'+(d.note?'<div class="r" style="padding:6px 0"><span>توضیح</span><b>'+esc(d.note)+'</b></div>':'')+'<div class="r" style="padding:6px 0"><span>باقی حساب '+(b?'ما به او':'او به ما')+'</span><b>'+(p.id?balTxt(p):'')+'</b></div><div class="r" style="padding:22px 0 0"><span>امضای گیرنده: ........</span><span>امضای فروشگاه: ........</span></div>'}
+function fqView(d){modal(fqRec(d)+'<div class="bar"><button class="btn" id="fqpb">چاپ رسید</button>'+((isA()||U.role=='acct')?'<button class="btn d" onclick="delDoc('+d.id+')">حذف</button>':'')+'<button class="btn g2" onclick="closeM()">بستن</button></div>');$('#fqpb').onclick=()=>ph('رسید '+(d.type=='borrow'?'قرض گرفتن':'قرض دادن'),fqRec(d))}
+const _vd0=viewDoc;viewDoc=function(i){const d=D.docs.find(x=>x.id==i);if(d&&(d.type=='lend'||d.type=='borrow'))return fqView(d);return _vd0(i)};
+const _vc1=V.cash;V.cash=()=>_vc1().replace('<div class="cgrid">',fqSum(FQP)+fqCard()+fqSec()+'<div class="cgrid">');
 
 const TABS=[['home','🏠 خانه'],['inv','🧾 فاکتور'],['items','📦 اجناس'],['parties','👥 اشخاص'],['cash','💰 صندوق'],['co','🏢 شرکت'],['set','⚙️ تنظیمات'],['help','❓ راهنما']];
 function render(keep){document.body.classList.remove('lgn');$('#gsw').style.visibility='';if(licLocked())return lockScreen();if(!U)return;const tb=tabsFor();if(!tb.some(t=>t[0]==T)&&T!='pv'&&T!='debts'&&T!='rep'&&T!='rcp'&&T!='acc')T=tb[0][0];$('#hn').innerHTML=hdr(D.s.name);$('#hu').style.display='';$('#hu').textContent=U.name;renderBell();
