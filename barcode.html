@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بارکد داخلی دوکان</title>
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--tx:#1b1b1b;--mu:#666;--bd:#d8d8d4;--ac:#1d6b4f;--acx:#fff;--rd:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.6}
+.wrap{max-width:960px;margin:auto;padding:14px}
+h1{font-size:20px;margin:6px 0 12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:3px}
+input{width:100%;font:inherit;padding:7px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+input.c{direction:ltr;text-align:left;font-family:Consolas,monospace;letter-spacing:1px}
+input.bad{border-color:var(--rd);color:var(--rd)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;align-items:end}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--ac);background:var(--ac);color:var(--acx);cursor:pointer}
+button.s{background:transparent;color:var(--ac)}
+button.d{background:transparent;color:var(--rd);border-color:var(--rd)}
+.hint{font-size:12px;color:var(--mu);margin-top:8px}
+.it{display:grid;grid-template-columns:150px 1.3fr 90px 1.2fr auto;gap:10px;align-items:end;padding:10px 0;border-top:1px solid var(--bd)}
+.it:first-child{border-top:0}
+.pv{height:54px;background:#fff;border:1px solid var(--bd);border-radius:6px;padding:3px;direction:ltr;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--rd)}
+.pv svg{width:100%;height:100%;display:block}
+.b{display:flex;gap:6px}
+.dup{color:var(--rd);font-size:11px}
+#sheet{display:none}
+.lab{width:var(--w,50mm);height:var(--h,30mm);background:#fff;color:#000;padding:1.5mm;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
+.lab svg{width:100%;flex:1;min-height:0;display:block}
+.lab .cd{font:9pt Consolas,monospace;letter-spacing:1px;direction:ltr}
+@media (max-width:760px){.it{grid-template-columns:1fr 1fr}.pv{grid-column:1/-1}}
+@media print{
+ @page{margin:4mm}
+ body{background:#fff}
+ .noprint{display:none!important}
+ .wrap{padding:0;max-width:none}
+ #sheet{display:flex;flex-wrap:wrap;gap:1mm;direction:ltr}
+ .lab{outline:0.15mm solid #ddd}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="noprint">
+<h1>🏷️ بارکد داخلی دوکان</h1>
+<div class="card">
+<div class="row">
+<div><label>تعداد چاپ برای جنس جدید</label><input id="cp" type="number" value="20" min="1" max="1000"></div>
+<div><label>یادداشت (اختیاری، چاپ نمی‌شود)</label><input id="nt" placeholder="مثلاً: چای سبز"></div>
+<div><button id="add" style="width:100%">➕ ساخت بارکد جدید</button></div>
+</div>
+<div class="row" style="margin-top:10px">
+<div><label>شمارهٔ کود بعدی</label><input id="nx" type="number" min="1"></div>
+<div><label>عرض لیبل (mm)</label><input id="w" type="number" min="20" max="200"></div>
+<div><label>ارتفاع لیبل (mm)</label><input id="h" type="number" min="15" max="150"></div>
+</div>
+<div class="hint">هر بار «ساخت بارکد جدید» را بزنید، یک کود تازه و جدا (EAN-13) ساخته می‌شود و هیچ‌وقت تکرار نمی‌شود. این لیست و شمارنده در همین کمپیوتر و همین مرورگر ذخیره می‌ماند.</div>
+</div>
+<div class="card">
+<div id="list"></div>
+<div class="btns" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+<button id="all">🖨️ چاپ همه</button>
+<button class="d" id="clr">حذف همه</button>
+</div>
+<div class="hint">برای چاپ: Scale را روی 100٪ بگذارید (نه Fit to page) و بارکد را سیاه و پررنگ چاپ کنید. پیش از چاپ زیاد، یک لیبل را با اسکنر امتحان کنید. اسکنر از روی صفحهٔ کمپیوتر اغلب نمی‌خواند؛ از روی کاغذ امتحان کنید.</div>
+</div>
+</div>
+<div id="sheet"></div>
+</div>
+<script>
+const L="0001101 0011001 0010011 0111101 0100011 0110001 0101111 0111011 0110111 0001011".split(" ");
+const G="0100111 0110011 0011011 0100001 0011101 0111001 0000101 0010001 0001001 0010111".split(" ");
+const PAR="LLLLLL LLGLGG LLGGLG LLGGGL LGLLGG LGGLLG LGGGLL LGLGLG LGLGGL LGGLGL".split(" ");
+const $=id=>document.getElementById(id);
+const toLat=s=>String(s).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).trim();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ck=t=>{let s=0;for(let i=0;i<12;i++)s+=+t[i]*(i%2?3:1);return (10-s%10)%10};
+function ean(t){
+ t=toLat(t);
+ if(!/^\d{12,13}$/.test(t))throw 0;
+ const c=ck(t);
+ if(t.length===13&&+t[12]!==c)throw 0;
+ const f=t.slice(0,12)+c,p=PAR[+f[0]];
+ let b="101";
+ for(let i=0;i<6;i++){const d=+f[i+1];b+=p[i]==="L"?L[d]:G[d]}
+ b+="01010";
+ for(let i=0;i<6;i++)b+=L[+f[i+7]].replace(/./g,x=>x==="1"?"0":"1");
+ return {bits:b+"101",text:f};
+}
+function svg(bits){
+ const q=10;let d="",i=0;
+ while(i<bits.length){
+  if(bits[i]==="1"){let j=i;while(bits[j]==="1")j++;d+="M"+(i+q)+" 0h"+(j-i)+"v1h-"+(j-i)+"z";i=j}else i++;
+ }
+ return '<svg viewBox="0 0 '+(bits.length+2*q)+' 1" preserveAspectRatio="none" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><path d="'+d+'" fill="#000"/></svg>';
+}
+let S={next:1,w:50,h:30,items:[]};
+try{const t=JSON.parse(localStorage.getItem("bcdata"));if(t&&Array.isArray(t.items))S=Object.assign(S,t)}catch(e){}
+const save=()=>{try{localStorage.setItem("bcdata",JSON.stringify(S))}catch(e){}};
+const mk=n=>{const b=("2"+String(n).padStart(11,"0")).slice(0,12);return b+ck(b)};
+function size(){
+ document.documentElement.style.setProperty("--w",S.w+"mm");
+ document.documentElement.style.setProperty("--h",S.h+"mm");
+}
+function draw(){
+ const cnt={};S.items.forEach(x=>{cnt[x.code]=(cnt[x.code]||0)+1});
+ $("list").innerHTML=S.items.length?S.items.map(x=>{
+  let pv,bad="";
+  try{pv=svg(ean(x.code).bits)}catch(e){pv="کود نادرست";bad=" bad"}
+  return '<div class="it" data-id="'+x.id+'"><div class="pv">'+pv+'</div>'+
+  '<div><label>کود (۱۳ رقم)'+(cnt[x.code]>1?' <span class="dup">⚠ تکراری</span>':'')+'</label><input class="c'+bad+'" value="'+esc(x.code)+'" maxlength="13"></div>'+
+  '<div><label>تعداد چاپ</label><input class="n" type="number" min="1" max="1000" value="'+x.copies+'"></div>'+
+  '<div><label>یادداشت (چاپ نمی‌شود)</label><input class="t" value="'+esc(x.note||"")+'"></div>'+
+  '<div class="b"><button class="s p">چاپ این</button><button class="d x">حذف</button></div></div>';
+ }).join(""):'<div class="hint">هنوز بارکدی نساخته‌اید. «ساخت بارکد جدید» را بزنید.</div>';
+ $("nx").value=S.next;$("w").value=S.w;$("h").value=S.h;
+}
+function print_(ids){
+ let out=[];
+ S.items.filter(x=>!ids||ids.includes(x.id)).forEach(x=>{
+  try{const r=ean(x.code);const h='<div class="lab">'+svg(r.bits)+'<div class="cd">'+r.text+'</div></div>';
+  for(let k=0;k<Math.min(1000,x.copies);k++)out.push(h)}catch(e){}
+ });
+ if(!out.length){alert("بارکد درستی برای چاپ نیست");return}
+ size();$("sheet").innerHTML=out.join("");
+ setTimeout(()=>{window.print()},50);
+}
+$("add").onclick=()=>{
+ const c=Math.max(1,Math.min(1000,parseInt($("cp").value)||1));
+ S.items.unshift({id:Date.now()+""+Math.random().toString(36).slice(2,5),code:mk(S.next),copies:c,note:$("nt").value.trim()});
+ S.next++;$("nt").value="";save();draw();
+};
+$("nx").onchange=e=>{S.next=Math.max(1,parseInt(e.target.value)||1);save()};
+$("w").onchange=e=>{S.w=Math.max(20,+e.target.value||50);save();size()};
+$("h").onchange=e=>{S.h=Math.max(15,+e.target.value||30);save();size()};
+$("all").onclick=()=>print_(null);
+$("clr").onclick=()=>{if(S.items.length&&confirm("همهٔ بارکدهای لیست حذف شود؟ (شمارندهٔ کود بعدی همان‌طور ادامه دارد)")){S.items=[];save();draw()}};
+const find=e=>{const r=e.target.closest(".it");return r&&S.items.find(x=>x.id===r.dataset.id)};
+$("list").addEventListener("input",e=>{
+ const x=find(e);if(!x)return;
+ if(e.target.classList.contains("n"))x.copies=Math.max(1,Math.min(1000,parseInt(e.target.value)||1));
+ if(e.target.classList.contains("t"))x.note=e.target.value;
+ save();
+});
+$("list").addEventListener("change",e=>{
+ const x=find(e);if(!x)return;
+ if(e.target.classList.contains("c")){
+  const v=toLat(e.target.value);
+  try{x.code=ean(v).text}catch(_){x.code=v}
+  save();draw();
+ }
+});
+$("list").addEventListener("click",e=>{
+ const x=find(e);if(!x)return;
+ if(e.target.classList.contains("p"))print_([x.id]);
+ if(e.target.classList.contains("x")&&confirm("این بارکد حذف شود؟")){S.items=S.items.filter(y=>y!==x);save();draw()}
+});
+size();draw();
+</script>
+</body>
+</html>
