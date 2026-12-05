@@ -196,6 +196,10 @@ body.lgn{padding:0;background:linear-gradient(135deg,#e6f5f1,#f5faf9 55%,#e4f0f5
 .lgfe{display:flex;justify-content:space-around;margin-top:22px;padding-top:16px;border-top:1px solid #e8f0ef;font-size:12px;color:#60787a;text-align:center}.lgfe div{display:flex;flex-direction:column;align-items:center;gap:6px}.lgfe .ic{width:24px;height:24px;color:#0e8a79}
 @media(min-width:900px){.lgb{display:flex}.lgfe{display:none}.lgc{order:-1}}
 @media(max-width:899px){body.lgn{background:linear-gradient(180deg,#0c5d55,#0e8a79 38%,#e6f5f1 38.1%)}.lgcard{margin-top:6vh}}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}.cgrid>.c{margin:0}.cse .ai{position:relative;display:inline-flex;width:34px;height:34px;border-radius:11px;align-items:center;justify-content:center;color:var(--c);vertical-align:middle;margin-left:6px}.cse .ai::before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;background:var(--c);opacity:.14}
+.cr{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--ln);font-size:14px}.cr>span{flex:1;min-width:0}.cr:last-of-type{border-bottom:0}.cr .x{border:0;background:none;color:var(--mut);cursor:pointer;font-size:15px;padding:4px 6px;border-radius:8px}.cr .x:hover{background:var(--bg);color:var(--bad)}
+.rh{margin:14px 0 4px;padding-bottom:4px;border-bottom:2px solid var(--ln);font-weight:800;color:var(--ac2)}
+@media(max-width:859px){.cgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -211,7 +215,7 @@ let D,T='home',Q='',PF='c',E,U=null;
 function load(){try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 D=D||{s:{name:'نام شرکت',cur:'؋',lc:'مشتری',li:'جنس'},items:[],parties:[],docs:[],pays:[],exps:[],seq:1,notifs:[]};
 D.ships=D.ships||[];D.projs=D.projs||[];D.users=D.users||[];D.notifs=D.notifs||[]}
-const APPV='5.1';
+const APPV='5.2';
 const IDB={db:null,open(cb){try{const r=indexedDB.open('nnhesab',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>{IDB.db=r.result;cb()};r.onerror=()=>cb();r.onblocked=()=>cb()}catch(e){cb()}},
 put(v){try{IDB.db&&IDB.db.transaction('k','readwrite').objectStore('k').put(v,'D')}catch(e){}},
 clear(){IDB.delK('D')},
@@ -1197,6 +1201,56 @@ return '<div class="nts">'+licNote()+bkNote()+'</div>'+dbq+hero+'<div class="kg"
 +'<div class="qaw">'+quickActions()+'</div><div class="g2c">'+chart7()+finSummary()+'</div><div class="g2c">'+latestInv()+activity()+'</div>'
 +'<div class="g2c"><div class="c"><b>کمبود موجودی ('+low.length+')</b>'+(low.length?low.slice(0,8).map(i=>'<div class="r m" style="padding:5px 0"><span>'+esc(i.name)+'</span><span class="bad">'+f(stock(i))+'</span></div>').join(''):'<div class="m" style="padding:8px 0">همه چیز کافی است.</div>')+'</div>'
 +'<div class="c"><div class="r"><span>قرض به تمویل‌کننده‌ها</span><b>'+mny(py.a,py.u)+'</b></div><div class="r" style="margin-top:8px"><span>تعداد '+esc(D.s.li)+'‌ها</span><b>'+f(D.items.length)+' قلم</b></div>'+(mgr?'<div class="bar"><button class="btn g2" onclick="T=\'rep\';render()">گزارش ماهانه</button><button class="btn g2" onclick="T=\'acc\';render()">حسابداری</button></div>':'')+'</div></div>'+foot()};
+
+/* ===== مرحله ۴: بخش‌های جدای صندوق، گزارش تفکیکی، اسکن در خرده‌فروشی ===== */
+const pWho=()=>{const s=new Set();D.exps.forEach(e=>e.who&&s.add(e.who));D.docs.forEach(d=>d.who&&s.add(d.who));return Array.from(s)};
+const whoIn=i=>'<label>نام شخص (برای معاش: نام کارمند)<input id="'+i+'" list="pwl" autocomplete="off"><datalist id="pwl">'+pWho().map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist></label>';
+function posRef(){render(1);if($('#pos')&&$('#pos').style.display=='grid'){posSide();posEnd()}}
+function posExpF(k){modal('<h3>'+PXT[k]+'</h3><div class="m">'+(k=='s'?'از فایده کم می‌شود و از صندوق خارج می‌شود.':'از صندوق خارج و از فایده حساب می‌شود؛ مصرف دوکان حساب نمی‌شود.')+'</div>'+(PXC[k]?'<label>نوع<select id="pxc">'+PXC[k].map(x=>'<option>'+x+'</option>').join('')+'</select></label>':'')
++'<label>مبلغ ('+esc(cur())+')<input id="pxa" type="number" inputmode="decimal"></label>'+whoIn('pxw')+'<label>توضیح<input id="pxn"></label><div class="bar"><button class="btn" onclick="posExpS(\''+k+'\')">ذخیره</button><button class="btn g2" onclick="closeM();pFocus()">لغو</button></div>');setTimeout(()=>{const e=$('#pxa');if(e)e.focus()},50)}
+function posExpS(k){const a=+$('#pxa').value;if(!(a>0))return toast('مبلغ را بنویسید');const c=$('#pxc')?$('#pxc').value:'';
+D.exps.push({id:id(),date:today(),cat:k=='s'?c:k=='p'?'مصرف شخصی – '+c:'برداشت شخصی',amount:a,note:$('#pxn').value.trim(),who:$('#pxw').value.trim(),cur:'AFN',rate:1,own:k=='s'?0:1});save();closeM();posRef();toast('ثبت شد');pFocus()}
+function posDrawF(){modal('<h3>برداشت شخصی با جنس</h3><div class="m">از گدام کم می‌شود؛ به قیمت اصلی (قیمت خرید) از فایده حساب می‌شود و فروش حساب نمی‌شود.</div><label>'+esc(D.s.li)+'<select id="pdi">'+D.items.map(i=>'<option value="'+i.id+'">'+esc(i.name)+' ('+f(stock(i))+' '+esc(xU(i))+')</option>').join('')+'</select></label><label>تعداد / وزن<input id="pdq" type="number" step="any" inputmode="decimal" value="1"></label>'+whoIn('pdw')+'<label>توضیح<input id="pdn"></label><div class="bar"><button class="btn" onclick="posDrawS()">ذخیره</button><button class="btn g2" onclick="closeM();pFocus()">لغو</button></div>')}
+function posDrawS(){const it=D.items.find(x=>x.id==$('#pdi').value),q=+$('#pdq').value;if(!it||!(q>0))return toast('جنس و تعداد را بنویسید');
+if(q>stock(it)&&!confirm('موجودی کم است. ادامه بدهم؟'))return;
+D.docs.push({id:id(),no:nextNo('ب-'),type:'sample',own:1,date:today(),party:null,lines:[{item:it.id,qty:q,price:it.price,cost:it.cost}],total:0,paid:0,disc:0,note:$('#pdn').value.trim()||'برداشت شخصی',who:$('#pdw').value.trim(),by:U.id});save();closeM();posRef();toast('ثبت شد');pFocus()}
+const isPE=e=>e.own&&/^مصرف شخصی/.test(e.cat||''),isWD=e=>e.own&&!isPE(e),inM=d=>pm(d)==pm(today());
+function cashSec(icn,title,col,L,add,extra){const t=today(),T0=sum(L.filter(x=>x.d==t),x=>x.a),T1=sum(L.filter(x=>inM(x.d)),x=>x.a),R=L.slice().sort((a,b)=>b.id-a.id).slice(0,6);
+return '<div class="c cse" style="--c:'+col+'"><div class="r"><b><span class="ai" style="--c:'+col+'">'+ic(icn)+'</span> '+title+'</b></div><div class="r m" style="margin:6px 0"><span>امروز: <b>'+f(T0)+'</b></span><span>این ماه: <b>'+f(T1)+'</b> '+cur()+'</span></div>'
++(R.length?R.map(x=>'<div class="cr"><span><b>'+esc(x.t)+'</b>'+(x.s?'<br><small>'+esc(x.s)+'</small>':'')+'</span><small>'+sdt(x.d)+'</small><b>'+f(x.a)+'</b><button class="x" onclick="'+x.del+'" title="حذف">✕</button></div>').join(''):'<div class="m" style="padding:8px 0">هنوز چیزی ثبت نشده.</div>')
++'<div class="bar"><button class="btn" onclick="'+add+'">+ ثبت</button>'+(extra||'')+'</div></div>'}
+const exE=e=>({id:e.id,d:e.date,t:e.cat+(e.who?' · '+e.who:''),s:e.note||'',a:eAfn(e),del:'expDel('+e.id+')'}),dcE=(d,n)=>({id:d.id,d:d.date,t:n+(d.who?' · '+d.who:''),s:d.lines.map(l=>iname(l.item)+' ×'+f(l.qty)).join('، ')+(d.note&&d.type!='sample'?' · '+d.note:''),a:d.type=='sample'?pCst(d):d.total,del:'delDoc('+d.id+')'});
+V.cash=()=>'<div class="c"><small>موجودی صندوق</small><b style="font-size:22px;display:block">'+f(cash())+' '+cur()+'</b>'+(cashU()||D.pays.some(y=>y.cur=='USD')?'<b style="font-size:19px;display:block">'+f(cashU())+' $</b>':'')+'</div>'
++'<div class="bar"><button class="btn" onclick="cashRep(\'m\')">📊 گزارش مصارف و برداشت‌ها</button><button class="btn g2" onclick="T=\'acc\';render()">حسابداری</button></div><div class="cgrid">'
++cashSec('store','مصرف دوکان','#ef4a5f',D.exps.filter(e=>!e.own).map(exE),'posE1()','<button class="btn g2" onclick="expForm()">مصرف با دالر</button>')
++cashSec('user','مصرف شخصی','#f59e0b',D.exps.filter(isPE).map(exE),'posE2()')
++cashSec('cash','برداشت نقدی','#7c5cf0',D.exps.filter(isWD).map(exE),'posE3()')
++cashSec('box','برداشت با جنس','#2f80ed',D.docs.filter(d=>d.own&&d.type=='sample').map(d=>dcE(d,'برداشت جنس')),'posDrawF()')
++cashSec('bag','خرید از بیرون','#17a38a',D.docs.filter(d=>d.ext).map(d=>dcE(d,'خرید')),'extBuy()')+'</div>'+cashBook();
+function cashRepHtml(per){const t=today(),wk=posWeek(),mk=pm(t),ok=d=>per=='a'||(per=='t'?d==t:per=='w'?d>=wk[0].s&&d<=wk[6].s:pm(d)==mk),
+ex=D.exps.filter(e=>ok(e.date)),sh=ex.filter(e=>!e.own),pe=ex.filter(isPE),wd=ex.filter(isWD),od=D.docs.filter(d=>d.own&&d.type=='sample'&&ok(d.date)),eb=D.docs.filter(d=>d.ext&&ok(d.date)),S=(a,g)=>sum(a,g||eAfn),
+R=(a,b,c)=>'<div class="r m" style="padding:4px 0"><span>'+a+'</span><b style="color:var(--ink)" class="'+(c||'')+'">'+b+'</b></div>',M=n=>f(n)+' '+cur(),H=x=>'<div class="rh">'+x+'</div>';
+const cats={};sh.forEach(e=>{cats[e.cat]=(cats[e.cat]||0)+eAfn(e)});const P={};
+const pp=n=>(P[n]=P[n]||{sal:0,wd:0,od:0,pe:0});
+sh.filter(e=>e.cat=='معاش').forEach(e=>pp(e.who||e.note||'بدون نام').sal+=eAfn(e));wd.forEach(e=>pp(e.who||'بدون نام').wd+=eAfn(e));pe.forEach(e=>pp(e.who||'بدون نام').pe+=eAfn(e));od.forEach(d=>pp(d.who||'بدون نام').od+=pCst(d));
+const rows=Object.keys(P).map(n=>[n,P[n],P[n].sal+P[n].wd+P[n].od+P[n].pe]).sort((a,b)=>b[2]-a[2]),
+cu=D.parties.filter(p=>p.type=='c'&&owes(p)).sort((a,b)=>bal(b)-bal(a)),su=D.parties.filter(p=>p.type=='s'&&owes(p)).sort((a,b)=>bal(b)-bal(a)),tot=S(sh)+S(pe)+S(wd)+S(od,pCst);
+return H('خلاصه')+R('🏪 مصرف دوکان',M(S(sh)))+R('👤 مصرف شخصی',M(S(pe)))+R('💵 برداشت نقدی',M(S(wd)))+R('📦 برداشت با جنس (قیمت اصلی)',M(S(od,pCst)))+R('🛍️ خرید از بیرون (پول پرداخت‌شده)',M(S(eb,d=>d.total)))+'<div class="r" style="padding:6px 0;border-top:1px solid var(--ln)"><b>جمع مصارف و برداشت‌ها</b><b>'+M(tot)+'</b></div>'
++H('مصرف دوکان به تفکیک نوع')+(Object.keys(cats).length?Object.keys(cats).map(k=>R(esc(k),M(cats[k]))).join(''):'<div class="m">چیزی ثبت نشده.</div>')
++H('به تفکیک شخص')+(rows.length?'<table class="tb"><thead><tr><th>نام</th><th>معاش</th><th>برداشت نقدی</th><th>برداشت جنس</th><th>مصرف شخصی</th><th>جمع</th></tr></thead><tbody>'+rows.map(r=>'<tr><td><b>'+esc(r[0])+'</b></td><td>'+f(r[1].sal)+'</td><td>'+f(r[1].wd)+'</td><td>'+f(r[1].od)+'</td><td>'+f(r[1].pe)+'</td><td><b>'+f(r[2])+'</b></td></tr>').join('')+'</tbody></table>':'<div class="m">چیزی ثبت نشده.</div>')
++H('قرضدارها (طلب از '+esc(D.s.lc)+'‌ها)')+(cu.length?cu.map(p=>R(esc(p.name)+(p.phone?' <small>'+esc(p.phone)+'</small>':''),balTxt(p),'bad')).join('')+'<div class="r" style="padding:6px 0;border-top:1px solid var(--ln)"><b>جمع طلب</b><b>'+mny(sum(cu,bal),sum(cu,balU))+'</b></div>':'<div class="m">قرضداری نیست.</div>')
++(su.length?H('قرض ما به تمویل‌کننده‌ها')+su.map(p=>R(esc(p.name),balTxt(p))).join(''):'')}
+function cashRep(per){per=per||'m';const N={t:'امروز',w:'این هفته',m:'این ماه',a:'همه'};modal('<h3>📊 گزارش مصارف و برداشت‌ها</h3><div class="bar" style="flex-wrap:wrap">'+Object.keys(N).map(k=>'<button class="btn '+(k==per?'':'g2')+'" onclick="cashRep(\''+k+'\')">'+N[k]+'</button>').join('')+'</div><div id="crb">'+cashRepHtml(per)+'</div><div class="bar"><button class="btn" onclick="ph(\'گزارش مصارف و برداشت‌ها — '+N[per]+'\',$(\'#crb\').innerHTML)">چاپ</button><button class="btn g2" onclick="closeM()">بستن</button></div>');const s=document.querySelector('#m .sh');if(s)s.style.maxWidth='760px'}
+let RDB=null;
+function posRetail(){const ks=D.items.filter(isKg);
+if(!ks.length)return modal('<h3>خرده‌فروشی</h3><div class="m">هیچ جنسی با واحد «کیلو» نیست. در بخش اجناس، واحد جنس را «کیلو» بگذارید و قیمت فروش را قیمت هر کیلو بنویسید.</div><div class="bar"><button class="btn g2" onclick="closeM();pFocus()">بستن</button></div>');
+modal('<h3>⚖️ خرده‌فروشی</h3><div class="m">جنس را اسکن کنید (یا نامش را بنویسید و Enter بزنید)؛ بعد مبلغ یا وزن را بنویسید. دیگری خودکار حساب می‌شود و از موجودی کیلو کم می‌شود.</div><label>اسکن بارکد / نام جنس<input id="rsc" autocomplete="off" placeholder="▌|||| بارکد را اسکن کنید" oninput="retIn()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();retScan(1)}"></label><label>'+esc(D.s.li)+' (قیمت هر کیلو)<select id="ri" onchange="retU(\'a\')">'+ks.map(i=>'<option value="'+i.id+'">'+esc(i.name)+' — '+f(i.price)+' '+esc(cur())+' · موجودی: '+f(stock(i))+' کیلو</option>').join('')+'</select></label><label>مبلغ ('+esc(cur())+')<input id="ra" type="number" step="any" inputmode="decimal" oninput="retU(\'a\')"></label><label>وزن (گرام)<input id="rg" type="number" step="any" inputmode="decimal" oninput="retU(\'g\')"></label><div id="rs" class="c m"></div><div class="bar"><button class="btn" onclick="retAdd()">اضافه به فروش</button><button class="btn g2" onclick="closeM();pFocus()">لغو</button></div>');setTimeout(()=>{const e=$('#rsc');if(e)e.focus()},50)}
+function retIn(){clearTimeout(RDB);RDB=setTimeout(()=>retScan(0),90)}
+function retScan(enter){const e=$('#rsc');if(!e)return;const q=e.value.trim();if(!q)return;let it=D.items.find(i=>i.barcode&&String(i.barcode)==q);
+if(!it&&enter)it=D.items.find(i=>isKg(i)&&String(i.name).toLowerCase().includes(q.toLowerCase()));
+if(!it){if(enter||/^\d{6,}$/.test(q)){e.value='';pBeep(0);$('#rs').innerHTML='<b class="bad">«'+esc(q)+'» در برنامه نیست</b>'}return}
+e.value='';if(!isKg(it)){pBeep(0);$('#rs').innerHTML='<b class="bad">'+esc(it.name)+' واحد «کیلو» ندارد؛ این جنس را از فروش سریع (اسکن) بفروشید.</b>';return}
+$('#ri').value=it.id;pBeep(1);retU('a');const a=$('#ra');if(a)a.focus()}
 
 const TABS=[['home','🏠 خانه'],['inv','🧾 فاکتور'],['items','📦 اجناس'],['parties','👥 اشخاص'],['cash','💰 صندوق'],['co','🏢 شرکت'],['set','⚙️ تنظیمات'],['help','❓ راهنما']];
 function render(keep){document.body.classList.remove('lgn');$('#gsw').style.visibility='';if(licLocked())return lockScreen();if(!U)return;const tb=tabsFor();if(!tb.some(t=>t[0]==T)&&T!='pv'&&T!='debts'&&T!='rep'&&T!='rcp'&&T!='acc')T=tb[0][0];$('#hn').innerHTML=hdr(D.s.name);$('#hu').style.display='';$('#hu').textContent=U.name;renderBell();
