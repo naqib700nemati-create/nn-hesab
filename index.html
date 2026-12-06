@@ -238,7 +238,7 @@ let D,T='home',Q='',PF='c',E,U=null;
 function load(){try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 D=D||{s:{name:'نام شرکت',cur:'؋',lc:'مشتری',li:'جنس'},items:[],parties:[],docs:[],pays:[],exps:[],seq:1,notifs:[]};
 D.ships=D.ships||[];D.projs=D.projs||[];D.users=D.users||[];D.notifs=D.notifs||[]}
-const APPV='5.4';
+const APPV='5.5';
 const IDB={db:null,open(cb){try{const r=indexedDB.open('nnhesab',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>{IDB.db=r.result;cb()};r.onerror=()=>cb();r.onblocked=()=>cb()}catch(e){cb()}},
 put(v){try{IDB.db&&IDB.db.transaction('k','readwrite').objectStore('k').put(v,'D')}catch(e){}},
 clear(){IDB.delK('D')},
@@ -563,7 +563,7 @@ D.pays.push({id:id(),date:today(),party:null,dir:'in',amount:v.amount,note:'پر
 function projRm(i){if(confirm('پروژه با همه مصارف و دریافت‌هایش حذف شود؟')){D.exps=D.exps.filter(e=>e.proj!=i);D.pays=D.pays.filter(y=>y.proj!=i);D.projs=D.projs.filter(x=>x.id!=i);save();closeM();render()}}
 
 /* ===== لایسنس: کد فعال‌سازی برای هر دستگاه (کار می‌کند بدون انترنت) ===== */
-const PUB={"crv":"P-256","ext":true,"key_ops":["verify"],"kty":"EC","x":"eexAbmZNka9dRsmamIzU4NtvA_X6ZxEBfiP6JNjsB7I","y":"mWsOh9MZsLO2zf-ObovQD8NkWXC00iihFKCtasNbCvQ"}; // کلید عمومی (JWK) سازنده کد. اگر null شود، قفل خاموش می‌شود.
+const PUB={"crv":"P-256","ext":true,"key_ops":["verify"],"kty":"EC","x":"qRysf5k1SXMrusp7TYzzJ3RsQH4S6QXpApUyC3D6NSk","y":"twj7ZkBcWgbqBW1sZddRz9qsOvszWAynT7iVVThnVfY"},PUB_OLD={"crv":"P-256","ext":true,"key_ops":["verify"],"kty":"EC","x":"eexAbmZNka9dRsmamIzU4NtvA_X6ZxEBfiP6JNjsB7I","y":"mWsOh9MZsLO2zf-ObovQD8NkWXC00iihFKCtasNbCvQ"}; // PUB = کلید عمومی تازه‌ی سازنده کد (صفحه‌ی مدیریت)؛ PUB_OLD = کلید قبلی (تا کدهای قبلی هم کار کنند). اگر PUB خالی شود، قفل خاموش می‌شود.
 const TRIAL_DAYS=14,PH=['0728166262','0788809892'];
 let LIC={mode:'open'};
 const b2u=t=>{t=String(t).replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return Uint8Array.from(atob(t),c=>c.charCodeAt(0))};
@@ -573,16 +573,16 @@ function devId(){let d=null;try{d=localStorage.getItem('nn_dev')}catch(e){}if(!d
 const devFmt=d=>d.replace(/(.{4})(?=.)/g,'$1-');
 function licTick(){if(!PUB){LIC={mode:'open'};return}
 const t=today();let seen='';try{seen=localStorage.getItem('nn_seen')||''}catch(e){}
-if(seen&&t<dayAdd(seen,-2)){LIC.mode='locked';LIC.why='ساعت دستگاه عقب برده شده است. ساعت را درست کنید.';return}
+if(seen&&t<dayAdd(seen,-2)){LIC.mode='locked';LIC.why='ساعت دستگاه عقب برده شده است. ساعت را درست کنید.';LIC.seen=seen;return}
 try{if(!seen||t>seen)localStorage.setItem('nn_seen',t)}catch(e){}
 if(LIC.pay){const e=LIC.pay.e;if(!e||t<=e){LIC.mode='ok';LIC.days=e?dayDiff(t,e):null;return}LIC.mode='locked';LIC.why='مدت فعال‌سازی تمام شده است.';return}
 let st='';try{st=localStorage.getItem('nn_trial')||'';if(!st){st=t;localStorage.setItem('nn_trial',st)}}catch(e){st=t}
 const left=TRIAL_DAYS-dayDiff(st,t);if(left>0){LIC.mode='trial';LIC.days=left}else{LIC.mode='locked';LIC.why='دوره آزمایشی تمام شده است.'}}
-async function licVerify(code){try{const q=String(code).trim().split('.');if(q.length!=2||!q[0]||!q[1])return{err:'کد درست نیست'};
-const k=await crypto.subtle.importKey('jwk',PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
-if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,b2u(q[1]),new TextEncoder().encode(q[0])))return{err:'کد درست نیست'};
-const pay=JSON.parse(new TextDecoder().decode(b2u(q[0])));if(String(pay.d)!=devId())return{err:'این کد برای دستگاه دیگری ساخته شده است'};return{pay}}
-catch(e){return{err:(window.crypto&&crypto.subtle)?'کد درست نیست':'برای فعال‌سازی، برنامه را از آدرس رسمی (https) باز کنید'}}}
+async function licVerify(code){const NOHTTPS='برای فعال‌سازی، برنامه را از آدرس رسمی (https) باز کنید';try{const q=String(code).replace(/\s+/g,'').split('.');if(q.length!=2||!q[0]||!q[1])return{err:'کد درست نیست'};
+let ok=false;for(const K of [PUB,PUB_OLD]){if(!K)continue;try{const k=await crypto.subtle.importKey('jwk',K,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);if(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,b2u(q[1]),new TextEncoder().encode(q[0]))){ok=true;break}}catch(e){}}
+if(!ok)return{err:(window.crypto&&crypto.subtle)?'کد درست نیست':NOHTTPS};
+const pay=JSON.parse(new TextDecoder().decode(b2u(q[0])));if(String(pay.d).replace(/[^A-Za-z0-9]/g,'').toUpperCase()!=devId())return{err:'این کد برای دستگاه دیگری ساخته شده است'};return{pay}}
+catch(e){return{err:(window.crypto&&crypto.subtle)?'کد درست نیست':NOHTTPS}}}
 function licInit(cb){if(!PUB){LIC={mode:'open'};return cb()}let c='';try{c=localStorage.getItem('nn_lic')||''}catch(e){}
 if(!c){LIC={};licTick();return cb()}licVerify(c).then(r=>{LIC=r.pay?{pay:r.pay}:{};licTick();cb()})}
 const licLocked=()=>{licTick();return LIC.mode=='locked'};
@@ -590,6 +590,7 @@ function licCopy(){const d=devFmt(devId());try{navigator.clipboard.writeText(d).
 async function licAct(el){const c=($(el).value||'').trim();if(!c)return toast('کد را بنویسید');const r=await licVerify(c);if(r.err)return toast(r.err);
 try{localStorage.setItem('nn_lic',c)}catch(e){}LIC={pay:r.pay};licTick();toast('فعال شد');closeM();boot()}
 function lockScreen(){entry('فعال‌سازی NN حساب','<div class="c"><b>'+esc(LIC.why||'برنامه فعال نیست')+'</b><div class="m" style="margin-top:6px">برای فعال‌سازی، شناسه این دستگاه را برای «ترتیب‌کننده» بفرستید و کد فعال‌سازی را در پایین بنویسید. اطلاعات شما پاک نشده است.</div>'
++(LIC.seen?'<div class="m" style="margin-top:10px">تاریخ فعلی دستگاه: <b>'+fd(today())+'</b> · آخرین تاریخ ثبت‌شده در برنامه: <b>'+fd(LIC.seen)+'</b><br>تاریخ و ساعت ویندوز را درست کنید. اگر تاریخ ویندوز درست است، با ترتیب‌کننده تماس بگیرید.</div>':'')
 +'<div class="c" style="text-align:center;margin-top:12px"><small>شناسه دستگاه</small><div style="font-size:22px;letter-spacing:2px;direction:ltr"><b>'+devFmt(devId())+'</b></div><div class="bar"><button class="btn g2" onclick="licCopy()">کاپی شناسه</button></div></div>'
 +'<label>کد فعال‌سازی<textarea id="lc" rows="4" style="width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;direction:ltr"></textarea></label><div class="bar"><button class="btn" onclick="licAct(\'#lc\')">فعال کردن</button></div>'
 +'<div class="bar">'+PH.map(p=>'<a class="btn g2" href="tel:'+p+'" style="text-decoration:none;text-align:center;direction:ltr">'+p+'</a>').join('')+'</div><div class="bar"><button class="btn g2" onclick="backup()">گرفتن کاپی از اطلاعات</button></div></div>')}
