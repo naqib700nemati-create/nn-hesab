@@ -238,7 +238,7 @@ let D,T='home',Q='',PF='c',E,U=null;
 function load(){try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 D=D||{s:{name:'نام شرکت',cur:'؋',lc:'مشتری',li:'جنس'},items:[],parties:[],docs:[],pays:[],exps:[],seq:1,notifs:[]};
 D.ships=D.ships||[];D.projs=D.projs||[];D.users=D.users||[];D.notifs=D.notifs||[]}
-const APPV='5.5';
+const APPV='5.7';
 const IDB={db:null,open(cb){try{const r=indexedDB.open('nnhesab',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>{IDB.db=r.result;cb()};r.onerror=()=>cb();r.onblocked=()=>cb()}catch(e){cb()}},
 put(v){try{IDB.db&&IDB.db.transaction('k','readwrite').objectStore('k').put(v,'D')}catch(e){}},
 clear(){IDB.delK('D')},
@@ -571,8 +571,9 @@ const dayAdd=(d,n)=>new Date(new Date(d+'T12:00:00').getTime()+n*864e5).toISOStr
 const dayDiff=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
 function devId(){let d=null;try{d=localStorage.getItem('nn_dev')}catch(e){}if(!d){d=rnd(12).toUpperCase();try{localStorage.setItem('nn_dev',d)}catch(e){}}return d}
 const devFmt=d=>d.replace(/(.{4})(?=.)/g,'$1-');
+const licDay=()=>new Date().toISOString().slice(0,10); // تاریخ لایسنس مثل نسخه‌های قبلی (UTC) تا زمان قفل هیچ مشتری تغییر نکند
 function licTick(){if(!PUB){LIC={mode:'open'};return}
-const t=today();let seen='';try{seen=localStorage.getItem('nn_seen')||''}catch(e){}
+const t=licDay();let seen='';try{seen=localStorage.getItem('nn_seen')||''}catch(e){}
 if(seen&&t<dayAdd(seen,-2)){LIC.mode='locked';LIC.why='ساعت دستگاه عقب برده شده است. ساعت را درست کنید.';LIC.seen=seen;return}
 try{if(!seen||t>seen)localStorage.setItem('nn_seen',t)}catch(e){}
 if(LIC.pay){const e=LIC.pay.e;if(!e||t<=e){LIC.mode='ok';LIC.days=e?dayDiff(t,e):null;return}LIC.mode='locked';LIC.why='مدت فعال‌سازی تمام شده است.';return}
@@ -590,13 +591,14 @@ function licCopy(){const d=devFmt(devId());try{navigator.clipboard.writeText(d).
 async function licAct(el){const c=($(el).value||'').trim();if(!c)return toast('کد را بنویسید');const r=await licVerify(c);if(r.err)return toast(r.err);
 try{localStorage.setItem('nn_lic',c)}catch(e){}LIC={pay:r.pay};licTick();toast('فعال شد');closeM();boot()}
 function lockScreen(){entry('فعال‌سازی NN حساب','<div class="c"><b>'+esc(LIC.why||'برنامه فعال نیست')+'</b><div class="m" style="margin-top:6px">برای فعال‌سازی، شناسه این دستگاه را برای «ترتیب‌کننده» بفرستید و کد فعال‌سازی را در پایین بنویسید. اطلاعات شما پاک نشده است.</div>'
-+(LIC.seen?'<div class="m" style="margin-top:10px">تاریخ فعلی دستگاه: <b>'+fd(today())+'</b> · آخرین تاریخ ثبت‌شده در برنامه: <b>'+fd(LIC.seen)+'</b><br>تاریخ و ساعت ویندوز را درست کنید. اگر تاریخ ویندوز درست است، با ترتیب‌کننده تماس بگیرید.</div>':'')
-+'<div class="c" style="text-align:center;margin-top:12px"><small>شناسه دستگاه</small><div style="font-size:22px;letter-spacing:2px;direction:ltr"><b>'+devFmt(devId())+'</b></div><div class="bar"><button class="btn g2" onclick="licCopy()">کاپی شناسه</button></div></div>'
++(LIC.seen?'<div class="m" style="margin-top:10px">تاریخ فعلی دستگاه: <b>'+fd(licDay())+'</b> · آخرین تاریخ ثبت‌شده در برنامه: <b>'+fd(LIC.seen)+'</b><br>تاریخ و ساعت ویندوز را درست کنید. اگر تاریخ ویندوز درست است، با ترتیب‌کننده تماس بگیرید.</div>':'')
++'<div class="c" style="text-align:center;margin-top:12px"><small>شناسه دستگاه</small><div style="font-size:22px;letter-spacing:2px;direction:ltr"><b>'+devFmt(devId())+'</b></div><div class="bar"><button class="btn g2" onclick="licCopy()">کاپی شناسه</button><button class="btn g2" onclick="licWa()">ارسال شناسه با واتساپ</button></div></div>'
 +'<label>کد فعال‌سازی<textarea id="lc" rows="4" style="width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;direction:ltr"></textarea></label><div class="bar"><button class="btn" onclick="licAct(\'#lc\')">فعال کردن</button></div>'
 +'<div class="bar">'+PH.map(p=>'<a class="btn g2" href="tel:'+p+'" style="text-decoration:none;text-align:center;direction:ltr">'+p+'</a>').join('')+'</div><div class="bar"><button class="btn g2" onclick="backup()">گرفتن کاپی از اطلاعات</button></div></div>')}
+function licWa(){const m='سلام، می‌خواهم NN حساب را فعال کنم.\nنام: '+((typeof D!=='undefined'&&D.s&&D.s.name)||'')+'\nشناسه دستگاه: '+devFmt(devId());window.open('https://wa.me/93'+String(PH[0]).replace(/^0/,'')+'?text='+encodeURIComponent(m),'_blank')}
 function licNote(){if(LIC.mode=='trial'||(LIC.mode=='ok'&&LIC.days!=null&&LIC.days<=14))return '<div class="c" style="border:2px solid var(--ac)"><b>'+(LIC.mode=='trial'?'دوره آزمایشی: '+LIC.days+' روز مانده':'فعال‌سازی: '+LIC.days+' روز مانده')+'</b><div class="m">برای ادامه، کد فعال‌سازی لازم است.</div><div class="bar"><button class="btn g2" onclick="T=\'set\';render()">فعال‌سازی</button></div></div>';return ''}
 function licCard(){if(LIC.mode=='open')return '';const st=LIC.mode=='ok'?'فعال برای: '+esc(LIC.pay.n||'')+(LIC.pay.e?' · تا '+fd(LIC.pay.e)+' ('+LIC.days+' روز مانده)':' · دائمی'):'دوره آزمایشی: '+LIC.days+' روز مانده';
-return '<div class="c"><b>فعال‌سازی</b><div class="m">'+st+'</div><div class="c" style="text-align:center;margin-top:10px"><small>شناسه دستگاه</small><div style="font-size:20px;letter-spacing:2px;direction:ltr"><b>'+devFmt(devId())+'</b></div></div><label>کد فعال‌سازی تازه<textarea id="lc2" rows="3" style="width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;direction:ltr"></textarea></label><div class="bar"><button class="btn g2" onclick="licAct(\'#lc2\')">ثبت کد</button></div></div>'}
+return '<div class="c"><b>فعال‌سازی</b><div class="m">'+st+'</div><div class="c" style="text-align:center;margin-top:10px"><small>شناسه دستگاه</small><div style="font-size:20px;letter-spacing:2px;direction:ltr"><b>'+devFmt(devId())+'</b></div><div class="bar"><button class="btn g2" onclick="licWa()">ارسال شناسه با واتساپ</button></div></div><label>کد فعال‌سازی تازه<textarea id="lc2" rows="3" style="width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;direction:ltr"></textarea></label><div class="bar"><button class="btn g2" onclick="licAct(\'#lc2\')">ثبت کد</button></div></div>'}
 
 /* ===== نرخ دالر، ظاهر، لوگو، چاپ A4، صفحه مشتری ===== */
 const RT=()=>+D.s.rate||70,dr=d=>d.cur=='USD'?(+d.rate||RT()):1,cs=c=>c=='USD'?'$':cur();
@@ -1367,7 +1369,7 @@ const TABS=[['home','🏠 خانه'],['inv','🧾 فاکتور'],['items','📦 
 function render(keep){document.body.classList.remove('lgn');$('#gsw').style.visibility='';if(licLocked())return lockScreen();if(!U)return;const tb=tabsFor();if(!tb.some(t=>t[0]==T)&&T!='pv'&&T!='debts'&&T!='rep'&&T!='rcp'&&T!='acc')T=tb[0][0];$('#hn').innerHTML=hdr(D.s.name);$('#hu').style.display='';$('#hu').textContent=U.name;renderBell();
 $('#nv').innerHTML=tb.map(t=>{const sp=t[1].indexOf(' '),ic=sp>0?t[1].slice(0,sp):t[1],lb=sp>0?t[1].slice(sp+1):'';return '<button class="'+((T==t[0]||(t[0]=='parties'&&(T=='pv'||T=='debts')))?'on':'')+'" onclick="T=\''+t[0]+'\';Q=\'\';render()"><span class="ni">'+ic+'</span><span class="nt">'+lb+'</span></button>'}).join('');
 const a=keep&&document.activeElement&&document.activeElement.tagName=='INPUT'?document.activeElement.selectionStart:null;
-$('#app').innerHTML=V[T]();if(a!==null){const e=$('#app input');if(e){e.focus();e.setSelectionRange(a,a)}}else if(!keep)scrollTo(0,0)}
+$('#app').innerHTML=V[T]();if(a!==null){const e=$('#app input');if(e){e.focus();try{e.setSelectionRange(a,a)}catch(x){}}}else if(!keep)scrollTo(0,0)}
 load();IDB.open(()=>{const go=()=>{licInit(()=>boot());try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}};
 if(!IDB.db)return go();
 IDB.get(r=>{try{const x=JSON.parse(r);if(x&&x.users&&x.users.length&&(!D.users.length||(x.at||0)>(D.at||0))){D=x;D.ships=D.ships||[];D.projs=D.projs||[];D.users=D.users||[];NOSYNC=1;save();NOSYNC=0;setTimeout(()=>toast('اطلاعات از نسخه پشتیبان مرورگر برگردانده شد'),400)}}catch(e){}go();setTimeout(snapDaily,4000)});});
