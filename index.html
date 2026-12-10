@@ -223,6 +223,7 @@ nav button{position:relative}.fqb2{position:absolute;top:2px;left:20%;background
 .cse{margin-top:4px}
 @media(max-width:560px){.ctabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible}.ctab{padding:11px 6px}}
 @media(max-width:859px){.sg2,.sg.s3{grid-template-columns:1fr}.ctab{padding:11px 12px;font-size:14px}.chd>div:first-child b{font-size:28px}}
+#lcb{background:#e5484d;color:#fff;text-align:center;padding:9px 12px;font-weight:700;font-size:14px;cursor:pointer;position:relative;z-index:30}@media(min-width:860px){#lcb{margin-right:250px}}
 </style>
 </head>
 <body>
@@ -238,7 +239,7 @@ let D,T='home',Q='',PF='c',E,U=null;
 function load(){try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 D=D||{s:{name:'نام شرکت',cur:'؋',lc:'مشتری',li:'جنس'},items:[],parties:[],docs:[],pays:[],exps:[],seq:1,notifs:[]};
 D.ships=D.ships||[];D.projs=D.projs||[];D.users=D.users||[];D.notifs=D.notifs||[]}
-const APPV='5.7';
+const APPV='5.8';
 const IDB={db:null,open(cb){try{const r=indexedDB.open('nnhesab',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>{IDB.db=r.result;cb()};r.onerror=()=>cb();r.onblocked=()=>cb()}catch(e){cb()}},
 put(v){try{IDB.db&&IDB.db.transaction('k','readwrite').objectStore('k').put(v,'D')}catch(e){}},
 clear(){IDB.delK('D')},
@@ -572,11 +573,13 @@ const dayDiff=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00')
 function devId(){let d=null;try{d=localStorage.getItem('nn_dev')}catch(e){}if(!d){d=rnd(12).toUpperCase();try{localStorage.setItem('nn_dev',d)}catch(e){}}return d}
 const devFmt=d=>d.replace(/(.{4})(?=.)/g,'$1-');
 const licDay=()=>new Date().toISOString().slice(0,10); // تاریخ لایسنس مثل نسخه‌های قبلی (UTC) تا زمان قفل هیچ مشتری تغییر نکند
+const GRACE_DAYS=3; // مهلت بعد از پایان اعتبار، فقط برای مشتری که کد معتبر دارد
 function licTick(){if(!PUB){LIC={mode:'open'};return}
 const t=licDay();let seen='';try{seen=localStorage.getItem('nn_seen')||''}catch(e){}
-if(seen&&t<dayAdd(seen,-2)){LIC.mode='locked';LIC.why='ساعت دستگاه عقب برده شده است. ساعت را درست کنید.';LIC.seen=seen;return}
+let te=t;LIC.warnClock=0;LIC.grace=0;
+if(seen&&t<dayAdd(seen,-2)){if(!LIC.pay){LIC.mode='locked';LIC.why='ساعت دستگاه عقب برده شده است. ساعت را درست کنید.';LIC.seen=seen;return}te=seen;LIC.warnClock=seen} // مشتری پولی: قفل نشود، ولی با عقب بردن ساعت هم تمدید نمی‌گیرد
 try{if(!seen||t>seen)localStorage.setItem('nn_seen',t)}catch(e){}
-if(LIC.pay){const e=LIC.pay.e;if(!e||t<=e){LIC.mode='ok';LIC.days=e?dayDiff(t,e):null;return}LIC.mode='locked';LIC.why='مدت فعال‌سازی تمام شده است.';return}
+if(LIC.pay){const e=LIC.pay.e;if(!e||te<=e){LIC.mode='ok';LIC.days=e?dayDiff(te,e):null;return}if(te<=dayAdd(e,GRACE_DAYS)){LIC.mode='ok';LIC.days=dayDiff(te,e);LIC.grace=GRACE_DAYS+dayDiff(te,e);return}LIC.mode='locked';LIC.why='مدت فعال‌سازی تمام شده است.';return}
 let st='';try{st=localStorage.getItem('nn_trial')||'';if(!st){st=t;localStorage.setItem('nn_trial',st)}}catch(e){st=t}
 const left=TRIAL_DAYS-dayDiff(st,t);if(left>0){LIC.mode='trial';LIC.days=left}else{LIC.mode='locked';LIC.why='دوره آزمایشی تمام شده است.'}}
 async function licVerify(code){const NOHTTPS='برای فعال‌سازی، برنامه را از آدرس رسمی (https) باز کنید';try{const q=String(code).replace(/\s+/g,'').split('.');if(q.length!=2||!q[0]||!q[1])return{err:'کد درست نیست'};
@@ -596,8 +599,9 @@ function lockScreen(){entry('فعال‌سازی NN حساب','<div class="c"><b
 +'<label>کد فعال‌سازی<textarea id="lc" rows="4" style="width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;direction:ltr"></textarea></label><div class="bar"><button class="btn" onclick="licAct(\'#lc\')">فعال کردن</button></div>'
 +'<div class="bar">'+PH.map(p=>'<a class="btn g2" href="tel:'+p+'" style="text-decoration:none;text-align:center;direction:ltr">'+p+'</a>').join('')+'</div><div class="bar"><button class="btn g2" onclick="backup()">گرفتن کاپی از اطلاعات</button></div></div>')}
 function licWa(){const m='سلام، می‌خواهم NN حساب را فعال کنم.\nنام: '+((typeof D!=='undefined'&&D.s&&D.s.name)||'')+'\nشناسه دستگاه: '+devFmt(devId());window.open('https://wa.me/93'+String(PH[0]).replace(/^0/,'')+'?text='+encodeURIComponent(m),'_blank')}
-function licNote(){if(LIC.mode=='trial'||(LIC.mode=='ok'&&LIC.days!=null&&LIC.days<=14))return '<div class="c" style="border:2px solid var(--ac)"><b>'+(LIC.mode=='trial'?'دوره آزمایشی: '+LIC.days+' روز مانده':'فعال‌سازی: '+LIC.days+' روز مانده')+'</b><div class="m">برای ادامه، کد فعال‌سازی لازم است.</div><div class="bar"><button class="btn g2" onclick="T=\'set\';render()">فعال‌سازی</button></div></div>';return ''}
-function licCard(){if(LIC.mode=='open')return '';const st=LIC.mode=='ok'?'فعال برای: '+esc(LIC.pay.n||'')+(LIC.pay.e?' · تا '+fd(LIC.pay.e)+' ('+LIC.days+' روز مانده)':' · دائمی'):'دوره آزمایشی: '+LIC.days+' روز مانده';
+function licNote(){if(LIC.grace)return '<div class="c" style="border:2px solid var(--bad)"><b class="bad">اعتبار فعال‌سازی تمام شده؛ '+LIC.grace+' روز مهلت مانده</b><div class="m">همین امروز تمدید کنید تا برنامه قفل نشود.</div><div class="bar"><button class="btn g2" onclick="licWa()">ارسال شناسه با واتساپ</button><button class="btn g2" onclick="T=\'set\';render()">وارد کردن کد تازه</button></div></div>';
+if(LIC.mode=='trial'||(LIC.mode=='ok'&&LIC.days!=null&&LIC.days<=14))return '<div class="c" style="border:2px solid var(--ac)"><b>'+(LIC.mode=='trial'?'دوره آزمایشی: '+LIC.days+' روز مانده':'فعال‌سازی: '+LIC.days+' روز مانده')+'</b><div class="m">برای ادامه، کد فعال‌سازی لازم است.</div><div class="bar"><button class="btn g2" onclick="T=\'set\';render()">فعال‌سازی</button></div></div>';return ''}
+function licCard(){if(LIC.mode=='open')return '';const st=LIC.mode=='ok'?'فعال برای: '+esc(LIC.pay.n||'')+(LIC.pay.e?' · تا '+fd(LIC.pay.e)+(LIC.grace?' · تمام شده؛ مهلت '+LIC.grace+' روز':' ('+LIC.days+' روز مانده)'):' · دائمی'):'دوره آزمایشی: '+LIC.days+' روز مانده';
 return '<div class="c"><b>فعال‌سازی</b><div class="m">'+st+'</div><div class="c" style="text-align:center;margin-top:10px"><small>شناسه دستگاه</small><div style="font-size:20px;letter-spacing:2px;direction:ltr"><b>'+devFmt(devId())+'</b></div><div class="bar"><button class="btn g2" onclick="licWa()">ارسال شناسه با واتساپ</button></div></div><label>کد فعال‌سازی تازه<textarea id="lc2" rows="3" style="width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;direction:ltr"></textarea></label><div class="bar"><button class="btn g2" onclick="licAct(\'#lc2\')">ثبت کد</button></div></div>'}
 
 /* ===== نرخ دالر، ظاهر، لوگو، چاپ A4، صفحه مشتری ===== */
@@ -1295,7 +1299,9 @@ return '<div class="c fqc"><b>🔔 هوشدار پیگیری قرض ('+L.length+
 pn=String(p.phone||'').replace(/\D/g,''),wa=pn.length>=9?(pn[0]=='0'?'93'+pn.slice(1):pn.slice(0,2)=='93'?pn:'93'+pn):'';
 return '<div class="fqr"><span>'+m+(p.phone?'<br><small>'+esc(p.phone)+'</small>':'')+'</span>'+(cp?'':'<span>'+(wa&&!x.sup?'<a class="btn g2 sm" target="_blank" href="https://wa.me/'+wa+'?text='+encodeURIComponent('سلام '+p.name+'، مبلغ '+x.a.txt+' از شما باقی است. لطفاً پرداخت کنید. '+D.s.name)+'">واتساپ</a> ':'')+'<button class="btn g2 sm" onclick="payForm('+p.id+')">'+(x.sup?'پرداخت':'دریافت')+'</button> <button class="btn sm" onclick="fqDone('+p.id+')">پیگیری شد</button></span>')+'</div>'}).join('')+'</div>'}
 function fqBadge(){document.querySelectorAll('#nv .fqb2').forEach(x=>x.remove());const n=U?fqAlerts().length:0;if(!n)return;const b=Array.prototype.find.call(document.querySelectorAll('#nv button'),x=>/T='cash'/.test(x.getAttribute('onclick')||''));if(b){const s=document.createElement('i');s.className='fqb2';s.textContent=n;b.appendChild(s)}}
-const _rn0=render;render=function(k){_rn0(k);try{fqBadge()}catch(e){}};
+function licBanner(){let b=$('#lcb');const m=LIC.grace?'⚠ اعتبار فعال‌سازی تمام شده؛ '+LIC.grace+' روز مهلت مانده. همین امروز تمدید کنید.':LIC.warnClock?'⚠ تاریخ ویندوز درست نیست. تاریخ و ساعت را درست کنید.':'';
+if(!m){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='lcb';b.onclick=()=>{T='set';render()};document.body.insertBefore(b,document.body.firstChild)}b.textContent=m}
+const _rn0=render;render=function(k){_rn0(k);try{fqBadge()}catch(e){}try{licBanner()}catch(e){}};
 const _ps1=posSide;posSide=function(){_ps1();const l=$('#pl1');if(l)l.insertAdjacentHTML('beforeend',fqCard(1))};
 function fqPer(k){FQP=k;render(1)}
 function fqSum(per){const t=today(),wk=posWeek(),mk=pm(t),ok=d=>per=='a'||(per=='t'?d==t:per=='w'?d>=wk[0].s&&d<=wk[6].s:pm(d)==mk),gp0=d=>sum(d.lines,l=>(l.price*dr(d)-(l.cost||0))*l.qty)-(d.disc||0)*dr(d),
