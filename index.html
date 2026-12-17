@@ -243,6 +243,7 @@ nav button{position:relative}.fqb2{position:absolute;top:2px;left:20%;background
 @media(max-width:560px){.ctabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible}.ctab{padding:11px 6px}}
 @media(max-width:859px){.sg2,.sg.s3{grid-template-columns:1fr}.ctab{padding:11px 12px;font-size:14px}.chd>div:first-child b{font-size:28px}}
 #lcb{background:#e5484d;color:#fff;text-align:center;padding:9px 12px;font-weight:700;font-size:14px;cursor:pointer;position:relative;z-index:30}@media(min-width:860px){#lcb{margin-right:250px}}
+#bkdb{background:#0b6f62;color:#fff;padding:9px 12px;font-weight:700;font-size:14px;cursor:pointer;position:relative;z-index:29;display:flex;gap:10px;align-items:center;justify-content:center}#bkdb span{flex:1;text-align:center}#bkdb button{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:8px;padding:2px 9px;font-size:14px;cursor:pointer}@media(min-width:860px){#bkdb{margin-right:250px}}
 </style>
 </head>
 <body>
@@ -258,7 +259,7 @@ let D,T='home',Q='',PF='c',E,U=null;
 function load(){try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 D=D||{s:{name:'نام شرکت',cur:'؋',lc:'مشتری',li:'جنس'},items:[],parties:[],docs:[],pays:[],exps:[],seq:1,notifs:[]};
 D.ships=D.ships||[];D.projs=D.projs||[];D.users=D.users||[];D.notifs=D.notifs||[]}
-const APPV='6.0';
+const APPV='6.1';
 const IDB={db:null,open(cb){try{const r=indexedDB.open('nnhesab',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>{IDB.db=r.result;cb()};r.onerror=()=>cb();r.onblocked=()=>cb()}catch(e){cb()}},
 put(v){try{IDB.db&&IDB.db.transaction('k','readwrite').objectStore('k').put(v,'D')}catch(e){}},
 clear(){IDB.delK('D')},
@@ -1440,6 +1441,35 @@ function dualField(x){return '<input id="f_'+x.k+'" dir="ltr" inputmode="text" a
 function dualPv(iso,k){if(!iso)return '';const dd=dualDays(iso),jt=dualJ(iso),tx='شمسی: <b>'+jt+'</b> · میلادی: <b>'+iso+'</b>';return tx+(k=='ex'?(dd<0?' · <b class="bad">'+(-dd)+' روز از انقضا گذشته</b>':dd==0?' · <b class="bad">امروز منقضی می‌شود</b>':' · '+dd+' روز مانده'):'')}
 function dualPrev(k){const e=$('#f_'+k),p=$('#p_'+k),r=dualIso(e.value);p.innerHTML=r===null?'<span class="bad">تاریخ درست نیست (مثلاً 1405/09/15 یا 2026-12-06)</span>':dualPv(r,k)}
 function dualSet(k,iso){const e=$('#f_'+k);e.value=iso?dualJ(iso):'';dualPrev(k)}
+
+/* ===== پیش‌نویس خرید (فقط دوکان؛ حالت دواخانه فقط عبور می‌دهد و هیچ کاری نمی‌کند) ===== */
+const BKD_KEY='nn_buydraft_v1',BKW=new WeakSet();let BKD_DEAD=null,BKD_T=null;
+const bkdOn=()=>{try{return !!D&&!!D.s&&D.s.type!=='pharm'&&!isS()}catch(e){return false}};
+const bkdVisible=()=>{const m=$('#m'),h=m&&m.className==='on'&&m.querySelector('h3');return !!h&&h.textContent.trim()==='خرید جدید'};
+const bkdMeaningful=e=>!!e&&Array.isArray(e.lines)&&(e.lines.some(l=>l.item)||(+e.paid>0)||(+e.disc>0));
+function bkdGet(){try{const j=JSON.parse(localStorage.getItem(BKD_KEY)||'null');return j&&j.E&&Array.isArray(j.E.lines)?j:null}catch(e){return null}}
+function bkdClear(){try{localStorage.removeItem(BKD_KEY)}catch(e){}try{BKD_DEAD=(typeof E!=='undefined')?E:null}catch(e){}bkdStrip()}
+function bkdSave(){if(!bkdOn()||!bkdVisible())return;try{if(!E||E.type!=='purchase'||E.edit||E===BKD_DEAD)return;
+if(!bkdMeaningful(E)){if(BKW.has(E)){try{localStorage.removeItem(BKD_KEY)}catch(e){}}return}
+BKW.add(E);localStorage.setItem(BKD_KEY,JSON.stringify({v:1,t:Date.now(),E:{type:'purchase',party:E.party||null,lines:E.lines.map(l=>Object.assign({},l)),paid:E.paid,disc:E.disc,cur:E.cur,rate:E.rate}}))}catch(e){}}
+const bkdTotal=e=>{try{return Math.max(sum(e.lines,l=>(+l.qty||0)*(+l.price||0))-(+e.disc||0),0)}catch(x){return 0}};
+function bkdFixCancel(){document.querySelectorAll('#m button').forEach(b=>{if(b.textContent.trim()==='لغو')b.setAttribute('onclick','bkdCancel()')})}
+function bkdCancel(){if(bkdVisible()&&bkdMeaningful(E)){if(confirm('لیست خرید هنوز ثبت نشده است. پاک شود؟\n\nOK = پاک شود\nCancel = برای بعد نگه داشته شود'))bkdClear()}else if(bkdVisible()){bkdClear()}closeM()}
+function bkdResume(){const d=bkdGet();if(!d)return closeM();const e=d.E;e.type='purchase';e.lines=e.lines.map(l=>{const o=Object.assign({},l);if(o.item&&!D.items.find(x=>x.id==o.item))o.item='';return o});if(!e.lines.length)e.lines=[{item:'',qty:1,price:0}];if(e.party&&!D.parties.find(p=>p.id==e.party))e.party=null;if(e.cur!=='USD'){e.cur='AFN'}if(!e.rate)e.rate=RT();E=e;BKD_DEAD=null;BKW.add(E);docSheet();const b=$('#bc');if(b)b.focus()}
+function bkdFresh(pid){if(!confirm('لیست ناتمام پاک شود و خرید تازه شروع شود؟'))return;bkdClear();_bkNd('purchase',pid)}
+function bkdAsk(pid,d){const e=d.E,n=e.lines.filter(l=>l.item).length,nm=e.lines.filter(l=>l.item).slice(0,3).map(l=>esc(iname(l.item))).join('، ');
+modal('<h3>خرید ناتمام</h3><div class="m" style="line-height:1.9">یک خرید ثبت‌نشده دارید: <b>'+f(n)+' قلم</b>'+(nm?' ('+nm+(n>3?' و ...':'')+')':'')+' · جمع <b>'+f(bkdTotal(e))+' '+cs(e.cur)+'</b><br>این لیست هنوز در موجودی و حساب <b>اضافه نشده</b>؛ تا «ذخیره» نزنید چیزی تغییر نمی‌کند.</div><div class="bar" style="margin-top:12px"><button class="btn" onclick="bkdResume()">ادامه‌ی خرید ناتمام</button><button class="btn g2" onclick="bkdFresh('+(pid?+pid:'null')+')">شروع تازه</button></div><div class="bar"><button class="btn g2" onclick="closeM()">بستن</button></div>')}
+function bkdStrip(){let b=$('#bkdb');const d=(typeof U!=='undefined'&&U&&bkdOn())?bkdGet():null;const show=d&&bkdMeaningful(d.E)&&!bkdVisible();
+if(!show){if(b)b.remove();return}const n=d.E.lines.filter(l=>l.item).length;
+if(!b){b=document.createElement('div');b.id='bkdb';b.innerHTML='<span id="bkdt"></span><button id="bkdx" title="پاک کردن لیست">✕</button>';b.onclick=e=>{if(e.target.id==='bkdx'){e.stopPropagation();if(confirm('لیست خرید ناتمام پاک شود؟'))bkdClear();return}bkdResume()};document.body.insertBefore(b,document.body.firstChild)}
+$('#bkdt').textContent='🛒 خرید ناتمام ('+n+' قلم) — برای ادامه بزنید'}
+const _bkNd=newDoc;newDoc=function(type,pid){if(type==='purchase'&&bkdOn()){const d=bkdGet();if(d&&bkdMeaningful(d.E)){bkdAsk(pid,d);return}}const r=_bkNd(type,pid);try{if(type==='purchase'&&bkdOn()&&E&&E.type==='purchase')BKD_DEAD=null}catch(e){}return r};
+const _bkDs=docSheet;docSheet=function(){const r=_bkDs.apply(this,arguments);try{if(bkdOn()&&E&&E.type==='purchase'&&!E.edit){bkdFixCancel();bkdSave();bkdStrip()}}catch(e){}return r};
+const _bkCm=closeM;closeM=function(){try{bkdSave()}catch(e){}const r=_bkCm.apply(this,arguments);try{bkdStrip()}catch(e){}return r};
+const _bkSd=saveDoc;saveDoc=function(){const wasP=(typeof E!=='undefined'&&E&&E.type==='purchase'&&!E.edit),n=D.docs.length;const r=_bkSd.apply(this,arguments);try{if(wasP&&D.docs.length>n&&bkdOn())bkdClear()}catch(e){}return r};
+document.addEventListener('input',e=>{if(e.target&&e.target.closest&&e.target.closest('#m')){clearTimeout(BKD_T);BKD_T=setTimeout(()=>{try{bkdSave()}catch(x){}},300)}});
+document.addEventListener('change',e=>{if(e.target&&e.target.closest&&e.target.closest('#m')){clearTimeout(BKD_T);BKD_T=setTimeout(()=>{try{bkdSave()}catch(x){}},150)}});
+const _rn2=render;render=function(k){_rn2(k);try{bkdStrip()}catch(e){}};
 
 const TABS=[['home','🏠 خانه'],['inv','🧾 فاکتور'],['items','📦 اجناس'],['parties','👥 اشخاص'],['cash','💰 صندوق'],['co','🏢 شرکت'],['set','⚙️ تنظیمات'],['help','❓ راهنما']];
 function render(keep){document.body.classList.remove('lgn');$('#gsw').style.visibility='';if(licLocked())return lockScreen();if(!U)return;const tb=tabsFor();if(!tb.some(t=>t[0]==T)&&T!='pv'&&T!='debts'&&T!='rep'&&T!='rcp'&&T!='acc')T=tb[0][0];$('#hn').innerHTML=hdr(D.s.name);$('#hu').style.display='';$('#hu').textContent=U.name;renderBell();
