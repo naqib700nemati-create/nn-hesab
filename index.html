@@ -259,7 +259,7 @@ let D,T='home',Q='',PF='c',E,U=null;
 function load(){try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 D=D||{s:{name:'نام شرکت',cur:'؋',lc:'مشتری',li:'جنس'},items:[],parties:[],docs:[],pays:[],exps:[],seq:1,notifs:[]};
 D.ships=D.ships||[];D.projs=D.projs||[];D.users=D.users||[];D.notifs=D.notifs||[]}
-const APPV='6.1';
+const APPV='6.2';
 const IDB={db:null,open(cb){try{const r=indexedDB.open('nnhesab',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>{IDB.db=r.result;cb()};r.onerror=()=>cb();r.onblocked=()=>cb()}catch(e){cb()}},
 put(v){try{IDB.db&&IDB.db.transaction('k','readwrite').objectStore('k').put(v,'D')}catch(e){}},
 clear(){IDB.delK('D')},
@@ -1160,8 +1160,8 @@ function posSide(){const t=today(),gp=d=>sum(d.lines,l=>(l.price*dr(d)-(l.cost||
 sd=D.docs.filter(d=>d.type=='sale'&&d.date==t),rd=D.docs.filter(d=>d.type=='return'&&d.date==t),pu=D.docs.filter(d=>d.type=='purchase'&&d.date==t&&A(d)),
 ts=sum(sd.filter(A),d=>d.total)-sum(rd.filter(A),d=>d.total),pr=sum(sd.filter(A),gp)-sum(rd.filter(A),gp),
 out=D.items.filter(i=>stock(i)<=0),low=D.items.filter(i=>stock(i)>0&&stock(i)<=i.min),K=(a,b,c)=>'<div class="pk"><small>'+a+'</small><b>'+b+'</b>'+(c?'<small>'+c+'</small>':'')+'</div>';
-$('#pr1').innerHTML=K('فروش امروز',f(ts)+' '+cur(),f(sd.length)+' فاکتور')+K('فایده امروز (تخمینی)',f(pr)+' '+cur())+K('خرید امروز',f(sum(pu,d=>d.total))+' '+cur(),f(pu.length)+' فاکتور')
-+K('موجودی گدام',f(D.items.length)+' قلم','ارزش به قیمت خرید: '+f(sum(D.items,i=>Math.max(stock(i),0)*(+i.cost||0)))+' '+cur())
+$('#pr1').innerHTML=K('فروش امروز',pxM(f(ts)+' '+cur()),f(sd.length)+' فاکتور')+K('فایده امروز (تخمینی)',pxM(f(pr)+' '+cur()))+K('خرید امروز',pxM(f(sum(pu,d=>d.total))+' '+cur()),f(pu.length)+' فاکتور')
++K('موجودی گدام',f(D.items.length)+' قلم','ارزش به قیمت خرید: '+pxM(f(sum(D.items,i=>Math.max(stock(i),0)*(+i.cost||0)))+' '+cur()))
 +'<div class="c"><b class="bad">تمام‌شده ('+out.length+')</b>'+(out.slice(0,12).map(i=>'<div class="r m" style="padding:3px 0"><span>'+esc(i.name)+'</span><span class="bad">'+f(stock(i))+'</span></div>').join('')||'<div class="m">ندارد</div>')+'</div>'
 +'<div class="c"><b style="color:#d8721a">کم‌موجودی ('+low.length+')</b>'+(low.slice(0,12).map(i=>'<div class="r m" style="padding:3px 0"><span>'+esc(i.name)+'</span><span>'+f(stock(i))+'</span></div>').join('')||'<div class="m">ندارد</div>')+'</div>';
 const P=D.parties.find(p=>p.id==QP),ps=D.parties.filter(p=>p.type=='c');
@@ -1506,8 +1506,12 @@ $('#pr').innerHTML='<div class="rh">'+(D.s.logo&&D.s.rcLogo!==0?'<img src="'+D.s
 +'<div class="rhd"><span>دوا</span><span>مبلغ</span></div>'+rows+'<div class="rsum">'+tot+'</div>'
 +'<div class="rf">'+esc(D.s.phNote||'با تشکر از خرید شما')+'<br><small>تعداد اقلام: '+n+'</small></div>';
 setTimeout(()=>{window.print();setTimeout(()=>{st.textContent='';$('#pr').className=''},600)},200)};
+const pxHide=()=>{try{return localStorage.getItem('nn_hide')=='1'}catch(e){return false}};
+const pxM=s=>D.s.type=='pharm'&&pxHide()?'•••••':s;
+function pxEye(){try{localStorage.setItem('nn_hide',pxHide()?'0':'1')}catch(e){}posSide()}
+const pxEyeBtn=()=>{const h=pxHide();return '<div style="display:flex;justify-content:flex-start;align-items:center;gap:8px;margin-bottom:6px"><button class="btn g2" style="width:auto;padding:6px 12px" onclick="pxEye()" aria-label="'+(h?'نمایش اعداد':'پنهان کردن اعداد')+'"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>'+(h?'<path d="M3 3l18 18"/>':'')+'</svg></button>'+(h?'<small class="m">اعداد پنهان است</small>':'')+'</div>'};
 function pxSide(){if(D.s.type!='pharm')return;const L=[];D.items.forEach(it=>bList(it).filter(b=>b.ex).forEach(b=>L.push({it,b,d:dualDays(b.ex)})));L.sort((a,b)=>a.d-b.d);const ex=L.filter(r=>r.d<0),nr=L.filter(r=>r.d>=0&&r.d<=30),row=(r,c)=>'<div class="r m" style="padding:3px 0"><span>'+esc(r.it.name)+' <small>'+r.b.ex.slice(0,7).replace('-','/')+'</small></span><span class="'+c+'">'+f(r.b.q)+'</span></div>';
-const a=$('#pr1');if(a)a.insertAdjacentHTML('beforeend','<div class="c"><b class="bad">⏳ منقضی ('+ex.length+')</b>'+(ex.slice(0,8).map(r=>row(r,'bad')).join('')||'<div class="m">ندارد</div>')+'</div><div class="c"><b style="color:#d8721a">نزدیک انقضا · ۳۰ روز ('+nr.length+')</b>'+(nr.slice(0,8).map(r=>row(r,'')).join('')||'<div class="m">ندارد</div>')+'</div>');
+const a=$('#pr1');if(a)a.insertAdjacentHTML('afterbegin',pxEyeBtn());if(a)a.insertAdjacentHTML('beforeend','<div class="c"><b class="bad">⏳ منقضی ('+ex.length+')</b>'+(ex.slice(0,8).map(r=>row(r,'bad')).join('')||'<div class="m">ندارد</div>')+'</div><div class="c"><b style="color:#d8721a">نزدیک انقضا · ۳۰ روز ('+nr.length+')</b>'+(nr.slice(0,8).map(r=>row(r,'')).join('')||'<div class="m">ندارد</div>')+'</div>');
 const h=$('#pl1 .pk');if(h){if(D.s.phLic||D.s.phMgr)h.insertAdjacentHTML('beforeend','<small style="color:#fff">'+[D.s.phLic?'جواز: '+esc(D.s.phLic):'',D.s.phMgr?'مسئول: '+esc(D.s.phMgr):''].filter(Boolean).join(' · ')+'</small>');if(D.s.logo)h.insertAdjacentHTML('afterbegin','<img src="'+D.s.logo+'" style="height:42px;align-self:flex-start;background:#fff;border-radius:8px;padding:3px">')}}
 const _ps9=posSide;posSide=function(){_ps9();pxSide()};
 
