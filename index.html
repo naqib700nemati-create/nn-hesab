@@ -58,6 +58,34 @@ nav button.on .ni{background:var(--ac);color:var(--acf)}
 #pr.rcp .rt.b{font-weight:800}
 #pr.rcp .rf{text-align:center;margin-top:10px;border-top:1px dashed #000;padding-top:6px;font-size:9pt}
 #pr.rcp.w58{font-size:8.5pt}#pr.rcp.w58 .rname{font-size:11pt}
+#pxbar{display:flex;gap:10px;margin:0 6px}
+.pxb{position:relative;border:0;border-radius:14px;padding:10px 16px;font:inherit;font-size:15px;font-weight:800;color:#fff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.18);transition:transform .15s,box-shadow .15s,filter .15s}
+.pxb:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.25);filter:brightness(1.07)}
+.pxb:active{transform:scale(.94)}
+.pxb.pd{background:linear-gradient(135deg,#f59e0b,#d97706)}.pxb.ps{background:linear-gradient(135deg,#ef4a5f,#c81e45)}.pxb.pe{background:linear-gradient(135deg,#8b5cf6,#6d3fd8)}
+.pxn{font-style:normal;background:#fff;color:#111;border-radius:999px;padding:1px 8px;margin-inline-start:8px;font-size:13px;display:inline-block;animation:pxp 1.8s infinite}
+@keyframes pxp{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.pxb,.pxn,.pxc,.pxwd{animation:none;transition:none}}
+.pxw{min-width:min(86vw,640px)}
+.pxtop{display:flex;gap:8px;margin:8px 0}.pxtop input{flex:1}.pxtop .btn{width:auto;white-space:nowrap}
+.pxc{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;margin:8px 0;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.pxc:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.12)}.pxc:active{transform:scale(.98)}
+.pxav{width:42px;height:42px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.pxi{flex:1;min-width:0;display:flex;flex-direction:column}.pxi small,.pxa small{color:var(--mut)}
+.pxa{text-align:left;display:flex;flex-direction:column}
+.pxdebt{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px;margin:10px 0;display:flex;justify-content:space-between;align-items:center}.pxdebt b{font-size:22px;color:#c81e45}
+.pxac{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.pxac .btn{width:auto;flex:1}
+.pxr{cursor:pointer;padding:6px 0;border-bottom:1px solid var(--ln)}
+.pxsum{display:flex;gap:8px;margin:8px 0}.pxsum>div{flex:1;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:8px;text-align:center;display:flex;flex-direction:column}.pxsum b{font-size:18px}
+.pxtabs{display:flex;gap:6px;margin:8px 0}.pxtabs button{flex:1}
+.pxwd{padding:5px 6px;border-radius:10px;cursor:pointer;transition:background .15s}.pxwd:hover{background:var(--ln)}.pxwd.now{font-weight:800;color:var(--ac)}.pxwd.fut{opacity:.45}
+#m .sh:has(.pxw){max-width:min(94vw,760px)}
+#pxwho{background:var(--card);border:2px solid var(--ac);border-radius:12px;padding:10px 14px;font-size:16px}
+#pos.pharm .pcart{border-width:2px}
+#pos.pharm .prow{padding:14px 6px;font-size:17px}
+#pos.pharm .prow b{font-size:18px}
+#pos.pharm .prow .x{min-width:44px;min-height:44px;font-size:22px}
+#pos.pharm .pbig{font-size:38px}
 #pos.pharm{--ac:#0d9488;--ac2:#0a6b5e}#pos.pharm .ph2{color:#0a6b5e}
 
 .x{border:0;background:none;color:var(--bad);font-size:24px}
@@ -259,7 +287,7 @@ let D,T='home',Q='',PF='c',E,U=null;
 function load(){try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 D=D||{s:{name:'نام شرکت',cur:'؋',lc:'مشتری',li:'جنس'},items:[],parties:[],docs:[],pays:[],exps:[],seq:1,notifs:[]};
 D.ships=D.ships||[];D.projs=D.projs||[];D.users=D.users||[];D.notifs=D.notifs||[]}
-const APPV='6.2';
+const APPV='6.3';
 const IDB={db:null,open(cb){try{const r=indexedDB.open('nnhesab',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>{IDB.db=r.result;cb()};r.onerror=()=>cb();r.onblocked=()=>cb()}catch(e){cb()}},
 put(v){try{IDB.db&&IDB.db.transaction('k','readwrite').objectStore('k').put(v,'D')}catch(e){}},
 clear(){IDB.delK('D')},
@@ -1147,7 +1175,7 @@ function posAdd(i){const l=CT.find(x=>x.item==i&&!x.r);l?l.qty++:CT.push(pNew(i)
 function posQ(k,d){if(CT[k].r)CT.splice(k,1);else{CT[k].qty+=d;if(CT[k].qty<=0)CT.splice(k,1)}PT=Date.now()+120000;posCart();pFocus()}
 function posCart(){const it=i=>D.items.find(x=>x.id==i),t=sum(CT,l=>l.qty*lp(it(l.item),l)),n=sum(CT,l=>l.r?0:l.qty),la=PLAST&&it(PLAST);
 $('#plast').innerHTML=la&&CT.some(l=>l.item==PLAST)?'<div class="plast"><div><small>آخرین اسکن</small><b>'+esc(la.name)+'</b></div><div class="pp">'+f(la.price)+' '+cur()+'</div></div>':'';
-$('#pcart').innerHTML=CT.length?CT.slice().reverse().map(l=>{const k=CT.indexOf(l),x=it(l.item),left=stock(x)-l.qty*(l.f||1);return '<div class="r prow"><span style="flex:1"><b>'+esc(x.name)+'</b><br><small>'+(l.r?f(x.price)+' هر کیلو':f(lp(x,l))+' × '+f(l.qty)+' '+esc(l.f>1?l.u:xU(x)))+' · باقی موجودی: <b class="'+(left<0?'bad':'')+'">'+f(left)+'</b></small>'+pRow(l,k)+'</span>'+(l.r?'<span><b style="font-size:17px">'+f(Math.round(l.qty*10000)/10)+' گرام</b> <button class="x" onclick="posQ('+k+',-1)">×</button></span>':'<span><button class="x" onclick="posQ('+k+',-1)">−</button> <b style="font-size:18px">'+f(l.qty)+'</b> <button class="x" style="color:var(--ac)" onclick="posQ('+k+',1)">+</button></span>')+'<b style="min-width:90px;text-align:left">'+f(l.qty*lp(x,l))+'</b></div>'}).join(''):'<div class="m" style="padding:24px;text-align:center">منتظر اسکن اولین جنس…</div>';
+$('#pcart').innerHTML=CT.length?CT.slice().reverse().map(l=>{const k=CT.indexOf(l),x=it(l.item),left=stock(x)-l.qty*(l.f||1);return '<div class="r prow"><span style="flex:1"><b>'+esc(x.name)+'</b><br><small>'+(l.r?f(x.price)+' هر کیلو':f(lp(x,l))+' × '+f(l.qty)+' '+esc(l.f>1?l.u:xU(x)))+' · باقی موجودی: <b class="'+(left<0?'bad':'')+'">'+f(left)+'</b></small>'+pRow(l,k)+'</span>'+(l.r?'<span><b style="font-size:17px">'+f(Math.round(l.qty*10000)/10)+' گرام</b> <button class="x" onclick="posQ('+k+',-1)">×</button></span>':'<span><button class="x" onclick="posQ('+k+',-1)">−</button> <b style="font-size:18px">'+f(l.qty)+'</b> <button class="x" style="color:var(--ac)" onclick="posQ('+k+',1)">+</button>'+(D.s.type=='pharm'?' <button class="x" style="color:#c0392b" onclick="posQ('+k+',-99999)">🗑</button>':'')+'</span>')+'<b style="min-width:90px;text-align:left">'+f(l.qty*lp(x,l))+'</b></div>'}).join(''):'<div class="m" style="padding:24px;text-align:center">منتظر اسکن اولین جنس…</div>';
 $('#ptot').innerHTML='<div class="ptot"><div><small>'+f(CT.length)+' قلم · '+f(n)+' عدد</small><div class="pbig">'+f(t)+' '+cur()+'</div></div><div style="text-align:center"><small id="pcd"></small><div class="pcb"><i id="pcbar"></i></div></div></div><div class="bar"><button class="btn" onclick="posSave(1)">ثبت و چاپ فاکتور (Enter / F2)</button><button class="btn g2" onclick="posSave(0)">ثبت بدون چاپ</button><button class="btn g2" onclick="posClear()">پاک کردن</button></div>';posTick()}
 function posClear(){if(CT.length&&!confirm('همه‌ی اجناس این فروش پاک شود؟'))return;CT=[];PT=0;PLAST=null;posCart();pFocus()}
 function posTick(){const h=$('#pdt');if(h)h.textContent=fd(today())+' · ساعت '+nowAF();const c=$('#pcd'),b=$('#pcbar');if(!c)return;if(!CT.length||D.s.type=='pharm'){c.textContent='';b.style.width='0';return}
@@ -1171,7 +1199,7 @@ $('#pl1').innerHTML='<div class="pk" style="background:linear-gradient(135deg,va
 +'<div class="c"><b>🔔 اعلان‌های NN حساب</b>'+((D.notifs||[]).slice(0,5).map(n=>'<div class="m" style="padding:5px 0;border-bottom:1px solid var(--ln)"><b>'+esc(n.title)+'</b><br>'+esc(String(n.body||'').replace(/<[^>]*>/g,'').slice(0,90))+'</div>').join('')||'<div class="m">اعلانی نیست.</div>')+'</div>'}
 function posEnd(){const L=D.docs.filter(d=>d.type=='sale'&&d.date==today()).slice().reverse(),A=d=>(d.cur||'AFN')=='AFN',cs=d=>sum(d.lines,l=>l.qty*(l.cost||0)),
 a=sum(L.filter(A),d=>d.total),c=sum(L.filter(A),cs);
-$('#pend').innerHTML='<table class="pt2"><tr><th>ساعت</th><th>فاکتور</th><th>'+esc(D.s.lc)+'</th><th>فروش</th><th>قیمت اصلی</th><th>فایده</th></tr>'+L.slice(0,40).map(d=>'<tr onclick="viewDoc('+d.id+')"><td>'+tmOf(d)+'</td><td>'+d.no+'</td><td>'+esc(pname(d.party))+'</td><td>'+f(d.total)+' '+cs0(d)+'</td><td>'+f(cs(d))+'</td><td>'+f(d.total-cs(d))+'</td></tr>').join('')+'<tr class="tt"><td colspan="3">جمع امروز</td><td>'+f(a)+'</td><td>'+f(c)+'</td><td>'+f(a-c)+'</td></tr></table>'}
+$('#pend').innerHTML='<table class="pt2"><tr><th>ساعت</th><th>فاکتور</th><th>'+esc(D.s.lc)+'</th><th>فروش</th><th>قیمت اصلی</th><th>فایده</th></tr>'+L.slice(0,40).map(d=>'<tr onclick="viewDoc('+d.id+')"><td>'+tmOf(d)+'</td><td>'+d.no+'</td><td>'+esc(pname(d.party))+'</td><td>'+f(d.total)+' '+cs0(d)+'</td><td>'+pxM(f(cs(d)))+'</td><td>'+pxM(f(d.total-cs(d)))+'</td></tr>').join('')+'<tr class="tt"><td colspan="3">جمع امروز</td><td>'+pxM(f(a))+'</td><td>'+pxM(f(c))+'</td><td>'+pxM(f(a-c))+'</td></tr></table>'}
 const cs0=d=>d.cur=='USD'?'$':'';
 
 /* ===== مرحله ۲: فروش هفته، مصارف، برداشت، بستن حساب ===== */
@@ -1508,12 +1536,59 @@ $('#pr').innerHTML='<div class="rh">'+(D.s.logo&&D.s.rcLogo!==0?'<img src="'+D.s
 setTimeout(()=>{window.print();setTimeout(()=>{st.textContent='';$('#pr').className=''},600)},200)};
 const pxHide=()=>{try{return localStorage.getItem('nn_hide')=='1'}catch(e){return false}};
 const pxM=s=>D.s.type=='pharm'&&pxHide()?'•••••':s;
-function pxEye(){try{localStorage.setItem('nn_hide',pxHide()?'0':'1')}catch(e){}posSide()}
+function pxEye(){try{localStorage.setItem('nn_hide',pxHide()?'0':'1')}catch(e){}posSide();posEnd()}
 const pxEyeBtn=()=>{const h=pxHide();return '<div style="display:flex;justify-content:flex-start;align-items:center;gap:8px;margin-bottom:6px"><button class="btn g2" style="width:auto;padding:6px 12px" onclick="pxEye()" aria-label="'+(h?'نمایش اعداد':'پنهان کردن اعداد')+'"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>'+(h?'<path d="M3 3l18 18"/>':'')+'</svg></button>'+(h?'<small class="m">اعداد پنهان است</small>':'')+'</div>'};
 function pxSide(){if(D.s.type!='pharm')return;const L=[];D.items.forEach(it=>bList(it).filter(b=>b.ex).forEach(b=>L.push({it,b,d:dualDays(b.ex)})));L.sort((a,b)=>a.d-b.d);const ex=L.filter(r=>r.d<0),nr=L.filter(r=>r.d>=0&&r.d<=30),row=(r,c)=>'<div class="r m" style="padding:3px 0"><span>'+esc(r.it.name)+' <small>'+r.b.ex.slice(0,7).replace('-','/')+'</small></span><span class="'+c+'">'+f(r.b.q)+'</span></div>';
 const a=$('#pr1');if(a)a.insertAdjacentHTML('afterbegin',pxEyeBtn());if(a)a.insertAdjacentHTML('beforeend','<div class="c"><b class="bad">⏳ منقضی ('+ex.length+')</b>'+(ex.slice(0,8).map(r=>row(r,'bad')).join('')||'<div class="m">ندارد</div>')+'</div><div class="c"><b style="color:#d8721a">نزدیک انقضا · ۳۰ روز ('+nr.length+')</b>'+(nr.slice(0,8).map(r=>row(r,'')).join('')||'<div class="m">ندارد</div>')+'</div>');
 const h=$('#pl1 .pk');if(h){if(D.s.phLic||D.s.phMgr)h.insertAdjacentHTML('beforeend','<small style="color:#fff">'+[D.s.phLic?'جواز: '+esc(D.s.phLic):'',D.s.phMgr?'مسئول: '+esc(D.s.phMgr):''].filter(Boolean).join(' · ')+'</small>');if(D.s.logo)h.insertAdjacentHTML('afterbegin','<img src="'+D.s.logo+'" style="height:42px;align-self:flex-start;background:#fff;border-radius:8px;padding:3px">')}}
 const _ps9=posSide;posSide=function(){_ps9();pxSide()};
+/* ===== v6.3: صفحهٔ فروش سریع دواخانه ===== */
+const PXWD=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+const pxLast=id=>{const a=D.docs.filter(d=>d.party==id&&d.type=='sale').map(d=>d.date).sort();return a.length?a[a.length-1]:''};
+const pxDebtors=()=>D.parties.filter(p=>p.type=='c'&&owes(p)).sort((a,b)=>bal(b)-bal(a));
+const pxBadge=n=>n?'<i class="pxn">'+n+'</i>':'';
+const pxNeed=it=>{const m=+it.min||0,s=stock(it);return s<=m&&(m>0||s<0||+it.open>0||D.docs.some(d=>d.lines.some(l=>l.item==it.id)))};
+const pxExpAll=()=>{const L=[];D.items.forEach(it=>bList(it).filter(b=>b.ex).forEach(b=>L.push({it,b,d:dualDays(b.ex)})));return L.sort((a,b)=>a.d-b.d)};
+function pxBar(){if(D.s.type!='pharm')return;const h=$('#pos .ph2');if(!h)return;let b=$('#pxbar');if(!b){const c=h.querySelector('.btn');if(!c)return;c.insertAdjacentHTML('beforebegin','<div id="pxbar"></div>');b=$('#pxbar')}
+b.innerHTML='<button class="pxb pd" onclick="pxDebtorsPg()">👥 قرضدارها'+pxBadge(pxDebtors().length)+'</button><button class="pxb ps" onclick="pxShortPg()">⚠️ کمبودی‌ها'+pxBadge(D.items.filter(pxNeed).length)+'</button><button class="pxb pe" onclick="pxExpPg()">⏳ تاریخ کم'+pxBadge(pxExpAll().filter(r=>r.d<=30).length)+'</button>'}
+function pxWho(){if(D.s.type!='pharm')return;const c=$('#pcart');if(!c)return;let w=$('#pxwho');if(!w){c.insertAdjacentHTML('beforebegin','<div id="pxwho"></div>');w=$('#pxwho')}
+const p=QP&&D.parties.find(x=>x.id==QP);w.innerHTML='🧾 فروش برای: <b>'+(p?esc(p.name):'مشتری نقدی')+'</b>'+(p&&owes(p)?' <span class="bad">· قرض قبلی: '+pxM(balTxt(p))+'</span>':'')+' <span class="m">· '+CT.length+' قلم</span>'}
+/* --- قرضدارها --- */
+function pxDL(q){q=(q||'').trim();const L=pxDebtors().filter(p=>!q||(p.name+' '+(p.phone||'')).includes(q));
+return L.length?L.map(p=>'<div class="pxc" onclick="pxDebtor('+p.id+')"><div class="pxav" style="background:'+avColor(p.name)+'">'+esc(initial(p.name))+'</div><div class="pxi"><b>'+esc(p.name)+'</b><small>'+esc(p.phone||'شماره ندارد')+(pxLast(p.id)?' · آخرین خرید '+fd(pxLast(p.id)):'')+'</small></div><div class="pxa"><small>قرضدار است</small><b class="bad">'+pxM(balTxt(p))+'</b></div></div>').join(''):'<div class="m" style="padding:20px;text-align:center">'+(q?'کسی پیدا نشد':'هیچ قرضداری نیست 🎉')+'</div>'}
+function pxDebtorsPg(){const A=pxDebtors();
+modal('<div class="pxw"><h3>👥 قرضدارها</h3><div class="pxtop"><input id="pxq" placeholder="جستجوی نام یا شماره…" oninput="$(\'#pxl\').innerHTML=pxDL(this.value)"><button class="btn" onclick="pxNewDebtor()">➕ قرضدار جدید</button><button class="btn g2" onclick="pxRecPg()">🧾 رسیدها</button></div><div id="pxl">'+pxDL('')+'</div><div class="c r" style="margin-top:10px"><b>جمع همهٔ قرض‌ها ('+A.length+' نفر)</b><b class="bad">'+pxM(mny(sum(A,p=>bal(p)),sum(A,p=>balU(p))))+'</b></div><div class="bar"><button class="btn g2" onclick="closeM();pFocus()">بستن</button></div></div>')}
+function pxDebtor(id){const p=D.parties.find(x=>x.id==id);if(!p)return;
+const rows=D.docs.filter(d=>d.party==id&&d.type=='sale').map(d=>({d:d.date,k:'🧾 بل',t:d.no,a:d.total,id:d.id,y:'d'})).concat(D.pays.filter(y=>y.party==id).map(y=>({d:y.date,k:y.dir=='in'?'💵 رسید':'پرداخت',t:y.no||'',a:y.amount,id:y.id,y:'p'}))).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).slice(0,30);
+modal('<div class="pxw"><h3>'+esc(p.name)+'</h3><div class="m">'+esc(p.phone||'')+(p.addr?' · '+esc(p.addr):'')+'</div>'+(p.note?'<div class="m">'+esc(p.note)+'</div>':'')
++'<div class="pxdebt"><small>'+(owes(p)?'او به ما قرضدار است':'قرضی ندارد')+'</small><b>'+pxM(balTxt(p))+'</b></div>'
++'<div class="pxac"><button class="btn" onclick="pxPay('+id+')">💵 رسید پول</button><button class="btn g2" onclick="pxEditP('+id+')">✏️ ویرایش مشخصات</button><button class="btn g2" onclick="pxDebtorsPg()">← برگشت به لیست</button></div>'
++'<b>بل‌ها و رسیدها</b>'+(rows.map(r=>'<div class="r m pxr" onclick="'+(r.y=='d'?'viewDoc('+r.id+')':'payEdit('+r.id+')')+'"><span>'+fd(r.d)+' · '+r.k+' '+esc(r.t)+'</span><span class="'+(r.y=='d'?'bad':'')+'">'+(r.y=='d'?'+':'−')+pxM(f(r.a))+'</span></div>').join('')||'<div class="m">هنوز چیزی ثبت نشده.</div>')+'</div>')}
+function pxNewDebtor(){form('➕ قرضدار جدید',[{k:'name',l:'نام'},{k:'phone',l:'شماره تماس',t:'tel'},{k:'addr',l:'آدرس'},{k:'note',l:'یادداشت'},{k:'open',l:'مقدار قرض (افغانی)',t:'number'}],v=>{if(!v.name){toast('نام را بنویسید');return false}if(!(v.open>0)){toast('مقدار قرض را بنویسید');return false}const p={id:id(),name:v.name,phone:v.phone,addr:v.addr,note:v.note,type:'c',open:v.open};D.parties.push(p);setTimeout(()=>{posSide();pxDebtor(p.id)},80)})}
+function pxPay(i){const p=D.parties.find(x=>x.id==i),b=Math.max(0,Math.round(bal(p)*100)/100);form('💵 رسید پول — '+esc(p.name),[{k:'cur',l:'پول',t:'select',o:[['AFN','افغانی'],['USD','دالر']]},{k:'amount',l:'مبلغ رسید (همهٔ قرض یا کمتر)',t:'number',v:b},{k:'note',l:'توضیح'}],v=>{if(v.amount<=0){toast('مبلغ را بنویسید');return false}
+if(v.cur!='USD'&&v.amount>bal(p)+0.005&&!confirm('مبلغ از قرض بیشتر است. ادامه بدهم؟'))return false;
+D.pays.push({id:id(),no:nextNo('ر-'),date:today(),party:i,dir:'in',amount:Math.round(v.amount*100)/100,cur:v.cur=='USD'?'USD':'AFN',note:v.note});setTimeout(()=>{posSide();pxDebtor(i)},80)})}
+function pxEditP(i){const p=D.parties.find(x=>x.id==i);form('✏️ ویرایش مشخصات',[{k:'name',l:'نام',v:p.name},{k:'phone',l:'شماره تماس',t:'tel',v:p.phone},{k:'addr',l:'آدرس',v:p.addr},{k:'note',l:'یادداشت',v:p.note}],v=>{if(!v.name){toast('نام را بنویسید');return false}Object.assign(p,v);setTimeout(()=>{posSide();pxDebtor(i)},80)})}
+function pxRecPg(){const R=D.pays.filter(y=>y.dir=='in').slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).slice(0,40);
+modal('<div class="pxw"><h3>🧾 رسیدها (پولی که گرفته‌ای)</h3>'+(R.map(y=>{const p=D.parties.find(x=>x.id==y.party);return '<div class="pxc" onclick="payEdit('+y.id+')"><div class="pxi"><b>'+esc(p?p.name:'—')+'</b><small>'+fd(y.date)+' · '+esc(y.no||'')+(y.note?' · '+esc(y.note):'')+'</small></div><div class="pxa"><b>'+pxM(f(y.amount)+' '+(y.cur=='USD'?'$':cur()))+'</b></div></div>'}).join('')||'<div class="m" style="padding:20px;text-align:center">رسیدی ثبت نشده.</div>')+'<div class="bar"><button class="btn g2" onclick="pxDebtorsPg()">← برگشت به قرضدارها</button></div></div>')}
+/* --- کمبودی‌ها --- */
+function pxShortPg(){const L=D.items.filter(pxNeed).map(i=>({i,s:stock(i)})).sort((a,b)=>a.s-b.s);
+modal('<div class="pxw"><h3>⚠️ کمبودی‌ها</h3><div class="m">دواهای تمام‌شده یا کمتر از حد هشدار. برای ویرایش روی دوا بزن.</div>'+(L.length?L.map(r=>'<div class="pxc" onclick="itemForm('+r.i.id+')"><div class="pxav" style="background:'+(r.s<=0?'#e2355a':'#f5990f')+'">'+(r.s<=0?'۰':'!')+'</div><div class="pxi"><b>'+esc(r.i.name)+'</b><small>حد هشدار: '+f(+r.i.min||0)+' '+esc(bU(r.i))+'</small></div><div class="pxa"><small>'+(r.s<=0?'تمام شده':'کم است')+'</small><b class="'+(r.s<=0?'bad':'')+'">'+f(r.s)+' '+esc(bU(r.i))+'</b></div></div>').join(''):'<div class="m" style="padding:20px;text-align:center">کمبودی نیست ✅</div>')+'<div class="bar"><button class="btn g2" onclick="closeM();pFocus()">بستن</button></div></div>')}
+/* --- دواهای تاریخ کم --- */
+function pxExpPg(tab){tab=tab||'e';const L=pxExpAll(),E0=L.filter(r=>r.d<0),E30=L.filter(r=>r.d>=0&&r.d<=30),E90=L.filter(r=>r.d>30&&r.d<=90),S={e:E0,a:E30,b:E90}[tab],tb=(k,l,n)=>'<button class="btn '+(tab==k?'':'g2')+'" onclick="pxExpPg(\''+k+'\')">'+l+' ('+n+')</button>';
+modal('<div class="pxw"><h3>⏳ دواهای تاریخ کم</h3><div class="pxtabs">'+tb('e','منقضی',E0.length)+tb('a','تا ۳۰ روز',E30.length)+tb('b','۳۱ تا ۹۰ روز',E90.length)+'</div>'+(S.length?S.map(r=>'<div class="pxc" onclick="itemForm('+r.it.id+')"><div class="pxav" style="background:'+(r.d<0?'#e2355a':r.d<=30?'#f5990f':'#8b5cf6')+'">'+(r.d<0?'✕':'⏳')+'</div><div class="pxi"><b>'+esc(r.it.name)+'</b><small dir="auto">بچ '+esc(r.b.bn||'—')+' · EXP '+r.b.ex.slice(0,7).replace('-','/')+'</small></div><div class="pxa"><b class="'+(r.d<0?'bad':'')+'">'+f(r.b.q)+' '+esc(bU(r.it))+'</b><small>'+(r.d<0?(-r.d)+' روز پیش منقضی شد':r.d+' روز مانده')+'</small><small>'+pxM(f(r.b.q*(+r.it.cost||0))+' '+cur())+'</small></div></div>').join(''):'<div class="m" style="padding:20px;text-align:center">در این بخش دوا نیست ✅</div>')+'<div class="bar"><button class="btn g2" onclick="closeM();pFocus()">بستن</button></div></div>')}
+/* --- فروش هفته: زیر موجودی گدام، با کلیک روی هر روز --- */
+function pxWeekCard(){const w=posWeek(),mx=Math.max(1,...w.map(x=>x.tot)),H=pxHide();
+return '<div class="c" id="pxweek"><b>📅 فروش هفته (شنبه تا جمعه)</b><div class="m">روی هر روز بزن تا همهٔ فروش آن روز را ببینی</div>'+w.map(x=>'<div class="pxwd'+(x.now?' now':'')+(x.fut?' fut':'')+'" onclick="pxDay(\''+x.s+'\')"><div class="r m"><span>'+x.n+' · '+fd(x.s).split('/').slice(1).join('/')+'</span><span>'+pxM(f(x.tot))+' <small>('+x.c+')</small></span></div><div class="pcb" style="background:var(--ln);width:100%"><i style="background:var(--ac);width:'+(H?0:Math.max(0,x.tot)/mx*100)+'%"></i></div></div>').join('')+'<div class="r" style="margin-top:6px"><b>جمع هفته</b><b>'+pxM(f(sum(w,x=>x.tot))+' '+cur())+'</b></div></div>'}
+function pxWeekMove(){if(D.s.type!='pharm')return;const cs=[...document.querySelectorAll('#pr1 .c')],wk=cs.find(c=>c.textContent.includes('فروش هفته')),sk=cs.find(c=>c.textContent.includes('موجودی گدام'));if(wk)wk.remove();const h=pxWeekCard();if(sk)sk.insertAdjacentHTML('afterend',h);else{const a=$('#pr1');if(a)a.insertAdjacentHTML('beforeend',h)}}
+function pxDay(s){const sd=D.docs.filter(d=>d.date==s&&d.type=='sale'),rd=D.docs.filter(d=>d.date==s&&d.type=='return'),tot=sum(sd.filter(pAF),d=>d.total)-sum(rd.filter(pAF),d=>d.total),cost=sum(sd.filter(pAF),pCst)-sum(rd.filter(pAF),pCst),wd=PXWD[(new Date(s+'T00:00:00Z').getUTCDay()+1)%7],A=sd.concat(rd).sort((a,b)=>(tmOf(b)||'')<(tmOf(a)||'')?-1:1);
+modal('<div class="pxw"><h3>📅 '+wd+' · '+fd(s)+'</h3><div class="pxsum"><div><small>فروش</small><b>'+pxM(f(tot)+' '+cur())+'</b></div><div><small>فایدهٔ تخمینی</small><b>'+pxM(f(tot-cost)+' '+cur())+'</b></div><div><small>تعداد بل</small><b>'+sd.length+'</b></div></div>'
++(A.map(d=>'<div class="pxc" onclick="viewDoc('+d.id+')"><div class="pxi"><b>'+(d.type=='return'?'↩ مرجوعی · ':'')+esc(pname(d.party))+'</b><small>'+(tmOf(d)||'')+' · '+esc(d.no)+'</small><small>'+d.lines.map(l=>esc(iname(l.item))+' ×'+lQty(l)).join('، ')+'</small></div><div class="pxa"><b>'+pxM(f(d.total)+' '+cs0(d))+'</b><small>فایده: '+pxM(f(d.total-pCst(d)))+'</small></div></div>').join('')||'<div class="m" style="padding:20px;text-align:center">این روز فروشی ثبت نشده.</div>')
++'<div class="bar"><button class="btn g2" onclick="closeM();pFocus()">بستن</button></div></div>')}
+const _px1=pxSide;pxSide=function(){_px1();pxWeekMove();pxBar();pxWho()};
+const _pc7=posCart;posCart=function(){_pc7();pxWho()};
+const _rd9=render;render=function(){const r=_rd9.apply(this,arguments);if(D.s.type=='pharm'){const p=$('#pos');if(p&&p.style.display=='grid')setTimeout(()=>{posSide();posEnd()},0)}return r};
+
 
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{window.addEventListener('online',()=>syncNow());document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});setTimeout(()=>syncNow(),2500);setInterval(()=>syncNow(),300000)}catch(e){}
