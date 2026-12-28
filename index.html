@@ -86,7 +86,15 @@ nav button.on .ni{background:var(--ac);color:var(--acf)}
 #pos.pharm .prow b{font-size:18px}
 #pos.pharm .prow .x{min-width:44px;min-height:44px;font-size:22px}
 #pos.pharm .pbig{font-size:38px}
-#pos.pharm{--ac:#0d9488;--ac2:#0a6b5e}#pos.pharm{grid-template-columns:230px 1fr 250px;gap:8px}
+#pos.pharm{--ac:#0d9488;--ac2:#0a6b5e}.lblpage{display:block}
+.lblpage .lbl{width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2mm;page-break-after:always}
+.lblpage .lbl:last-child{page-break-after:auto}
+.lblpage .lbl svg{width:92%;height:auto;max-height:40%}
+.lblpage .lblcode{font-family:monospace;font-size:8pt;letter-spacing:1px;margin-top:1mm}
+.lblpage .lblname{font-size:9pt;font-weight:800;margin-top:1mm;max-width:95%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lblpage .lblprice{font-size:9pt;font-weight:700;margin-top:.5mm}
+.lblpage .lblshop{font-size:7pt;color:#333;margin-top:1.5mm;border-top:1px dashed #000;padding-top:1mm;width:90%}
+#pos.pharm{grid-template-columns:230px 1fr 250px;gap:8px}
 #pos.pharm .btn{background:linear-gradient(135deg,var(--ac),var(--ac2));border-radius:12px;transition:transform .12s,box-shadow .12s,filter .12s}
 #pos.pharm .btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
 #pos.pharm .btn:active{transform:scale(.95)}
@@ -310,7 +318,7 @@ let D,T='home',Q='',PF='c',E,U=null;
 function load(){try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 D=D||{s:{name:'نام شرکت',cur:'؋',lc:'مشتری',li:'جنس'},items:[],parties:[],docs:[],pays:[],exps:[],seq:1,notifs:[]};
 D.ships=D.ships||[];D.projs=D.projs||[];D.users=D.users||[];D.notifs=D.notifs||[]}
-const APPV='6.5';
+const APPV='6.6';
 const IDB={db:null,open(cb){try{const r=indexedDB.open('nnhesab',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>{IDB.db=r.result;cb()};r.onerror=()=>cb();r.onblocked=()=>cb()}catch(e){cb()}},
 put(v){try{IDB.db&&IDB.db.transaction('k','readwrite').objectStore('k').put(v,'D')}catch(e){}},
 clear(){IDB.delK('D')},
@@ -541,7 +549,7 @@ let RET=0;
 function itemForm(i,r){if(isS())return;RET=r?1:0;const it=D.items.find(x=>x.id==i)||{};
 form(it.id?'ویرایش':'جنس جدید',[{k:'name',l:'نام',v:it.name},{k:'cat',l:'دسته‌بندی (اختیاری)',v:it.cat},{k:'unit',l:(D.s.type=='pharm'?'واحد پایه (کوچک‌ترین)':'واحد'),t:'select',v:it.unit,o:unitOpts(it.unit)},{k:'barcode',l:'بارکد (اختیاری)',v:it.barcode},{k:'cost',l:'قیمت خرید',t:'number',v:it.cost},{k:'price',l:'قیمت فروش',t:'number',v:it.price},{k:'min',l:(D.s.type=='pharm'?'حد کمبود (هشدار، به واحد پایه)':'حد کمبود (هشدار)'),t:'number',v:it.min},...(D.s.type=='pharm'?[{k:'u1',l:'نام واحد دوم (مثلاً بسته یا بلستر؛ اختیاری)',v:it.u1},{k:'q1',l:'در هر واحد دوم چند واحد پایه است؟',t:'number',v:it.q1},{k:'u2',l:'نام واحد سوم (مثلاً کارتن؛ اختیاری)',v:it.u2},{k:'q2',l:'در هر واحد سوم چند واحد دوم است؟',t:'number',v:it.q2},{k:'bl',l:'واحد خرید',t:'select',v:it.bl||0,o:[[0,'واحد پایه'],[1,'واحد دوم'],[2,'واحد سوم']]},{k:'sl',l:'واحد فروش',t:'select',v:it.sl||0,o:[[0,'واحد پایه'],[1,'واحد دوم'],[2,'واحد سوم']]}]:[]),{k:'open',l:'موجودی اولیه',t:'number',v:it.open},{k:'dt',l:'تاریخ ورود / تولید (اختیاری)',t:'dual',v:it.dt},{k:'ex',l:'تاریخ انقضا (اختیاری)',t:'dual',v:it.ex},{k:'desc',l:'توضیح (اختیاری)',v:it.desc}],v=>{if(!v.name){toast('نام را بنویسید');return false}
 ['dt','ex'].forEach(k=>{if(!v[k]){delete v[k];if(it.id)delete it[k]}});
-if(it.id)Object.assign(it,v);else D.items.push(Object.assign({id:id()},v));if(RET){RET=0;const n=D.items[D.items.length-1],l=E.lines.find(x=>!x.item)||E.lines[E.lines.push({item:'',qty:1,price:0})-1];l.item=n.id;l.price=pr0(n);back(()=>docSheet())}},it.id?'<div class="bar"><button class="btn d" onclick="delItem('+it.id+')">حذف</button></div>':'')}
+if(it.id)Object.assign(it,v);else D.items.push(Object.assign({id:id()},v));if(RET){RET=0;const n=D.items[D.items.length-1],l=E.lines.find(x=>!x.item)||E.lines[E.lines.push({item:'',qty:1,price:0})-1];l.item=n.id;l.price=pr0(n);back(()=>docSheet())}},it.id?'<div class="bar"><button class="btn g2" onclick="closeM();pxLabel('+it.id+')">🏷 چاپ برچسب</button><button class="btn d" onclick="delItem('+it.id+')">حذف</button></div>':'')}
 function delItem(i){if(D.docs.some(d=>d.lines.some(l=>l.item==i))||D.projs.some(p=>p.uses.some(u=>u.item==i))||D.ships.some(s=>s.items.some(l=>l.item==i)))return toast('استفاده شده؛ حذف نمی‌شود');if(confirm('حذف شود؟')){D.items=D.items.filter(x=>x.id!=i);save();closeM();render()}}
 
 function partyForm(i){const p=D.parties.find(x=>x.id==i)||{};
@@ -769,6 +777,30 @@ function printRep(){const RP=repPred(),r=repData(RP[0]);ph('گزارش '+RP[1],t
 +'<div class="pt" style="font-size:13pt">بهترین '+esc(D.s.lc)+'‌ها (به افغانی)</div>'+tb2(['نام','جمع فروش'],r.cust.map(x=>[esc(pname(+x[0]||null)),f(x[1])])))}
 
 /* --- چاپ A4 --- */
+/* ===== v6.6: ساختن بارکد و چاپ برچسب (هر دو بخش) ===== */
+const C39T={'0':'000110100','1':'100100001','2':'001100001','3':'101100000','4':'000110001','5':'100110000','6':'001110000','7':'000100101','8':'100100100','9':'001100100','A':'100001001','B':'001001001','C':'101001000','D':'000011001','E':'100011000','F':'001011000','G':'000001101','H':'100001100','I':'001001100','J':'000011100','K':'100000011','L':'001000011','M':'101000010','N':'000010011','O':'100010010','P':'001010010','Q':'000000111','R':'100000110','S':'001000110','T':'000010110','U':'110000001','V':'011000001','W':'111000000','X':'010010001','Y':'110010000','Z':'011010000','-':'010000101','.':'110000100',' ':'011000100','$':'010101000','/':'010100010','+':'010001010','%':'000101010','*':'010010100'};
+function pxCode39SVG(val,H){H=H||70;const nW=2.2,wR=2.5;val='*'+String(val).toUpperCase().replace(/[^0-9A-Z\-. $/+%]/g,'')+'*';
+let x=10,bars=[];
+for(const ch of val){const pat=C39T[ch];if(!pat)continue;
+for(let k=0;k<9;k++){const wide=pat[k]=='1',wd=nW*(wide?wR:1);
+if(k%2==0)bars.push('<rect x="'+x.toFixed(2)+'" y="0" width="'+wd.toFixed(2)+'" height="'+H+'"/>');
+x+=wd}
+x+=nW}
+const W=x+10;
+return '<svg viewBox="0 0 '+W.toFixed(2)+' '+H+'" width="100%" height="'+H+'" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="fill:#000">'+bars.join('')+'</svg>'}
+function pxGenBarcode(){const used=new Set(D.items.map(i=>i.barcode).filter(Boolean));let n=+D.s.bcSeq||0,code;
+do{n++;code='20'+String(n).padStart(6,'0')}while(used.has(code));
+D.s.bcSeq=n;return code}
+function pxLabelPrint(iid,qty){const it=D.items.find(x=>x.id==iid);if(!it)return;qty=Math.max(1,+qty||1);
+const one='<div class="lbl">'+pxCode39SVG(it.barcode)+'<div class="lblcode">'+esc(it.barcode)+'</div><div class="lblname">'+esc(it.name)+'</div>'+(it.price?'<div class="lblprice">'+f(it.price)+' '+esc(cur())+'</div>':'')+'<div class="lblshop">'+esc(D.s.name||'')+'</div></div>';
+const st=document.getElementById('rcPageStyle')||(()=>{const e=document.createElement('style');e.id='rcPageStyle';document.head.appendChild(e);return e})();
+st.textContent='@page{size:40mm 40mm;margin:1.5mm}';
+$('#pr').className='lblpage';
+$('#pr').innerHTML=Array(qty).fill(one).join('');
+setTimeout(()=>{window.print();setTimeout(()=>{st.textContent='';$('#pr').className=''},600)},200)}
+function pxLabel(iid){const it=D.items.find(x=>x.id==iid);if(!it)return;
+if(!it.barcode){it.barcode=pxGenBarcode();save();toast('بارکد ساخته شد: '+it.barcode)}
+form('🏷 چاپ برچسب — '+it.name,[{k:'qty',l:'تعداد برچسب',t:'number',v:1}],v=>{const q=Math.max(1,+v.qty||1);setTimeout(()=>pxLabelPrint(iid,q),80)})}
 function ph(t,inner){$('#pr').innerHTML='<div class="ph">'+(D.s.logo?'<img src="'+D.s.logo+'">':'')+'<div><b style="font-size:17pt">'+esc(D.s.name)+'</b><br>'+esc([D.s.addr,D.s.phone].filter(Boolean).join(' · '))+phX()+'</div></div><div class="pt">'+t+'</div>'+inner+'<div class="pf"><span>تاریخ چاپ: '+fd(today())+'</span><span>امضا: ____________</span></div>';setTimeout(()=>window.print(),200)}
 const tb2=(h,rows)=>'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>';
 function printDoc(i){const d=D.docs.find(x=>x.id==i),usd=d.cur=='USD',cc=usd?'$':cur(),k=dr(d);
