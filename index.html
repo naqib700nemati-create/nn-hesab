@@ -97,6 +97,18 @@ nav button.on .ni{background:var(--ac);color:var(--acf)}
 .pxb.pst{background:linear-gradient(135deg,#2563eb,#17408c)}
 .pxb.pq{background:linear-gradient(135deg,#17a957,#0e7a45)}
 @media (prefers-reduced-motion:reduce){#pos.pharm .btn{transition:none}}
+/* ===== ظاهر فروش سریع سوپرمارکت: رنگ/اندازه/حرکت مثل دواخانه (فقط ظاهر) ===== */
+#pos:not(.pharm) .btn{background:linear-gradient(135deg,var(--ac),var(--ac2));border-radius:12px;transition:transform .12s,box-shadow .12s,filter .12s}
+#pos:not(.pharm) .btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+#pos:not(.pharm) .btn:active{transform:scale(.95)}
+#pos:not(.pharm) .btn.g2{background:linear-gradient(135deg,#64748b,#48566b);color:#fff;border:0}
+#pos:not(.pharm) #pl1 .bar .btn{padding:7px 10px;font-size:13px;border-radius:10px}
+#pos:not(.pharm) #ptot .bar .btn{padding:9px 12px;font-size:14px;border-radius:12px}
+#pos:not(.pharm) .pk{transition:transform .15s,box-shadow .15s}
+#pos:not(.pharm) .pk:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.14)}
+#pos:not(.pharm) .pk:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){#pos:not(.pharm) .btn{transition:none}#pos:not(.pharm) .pk{transition:none}}
+
 #pos.pharm .ph2{color:#0a6b5e}
 
 .x{border:0;background:none;color:var(--bad);font-size:24px}
@@ -298,7 +310,7 @@ let D,T='home',Q='',PF='c',E,U=null;
 function load(){try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 D=D||{s:{name:'نام شرکت',cur:'؋',lc:'مشتری',li:'جنس'},items:[],parties:[],docs:[],pays:[],exps:[],seq:1,notifs:[]};
 D.ships=D.ships||[];D.projs=D.projs||[];D.users=D.users||[];D.notifs=D.notifs||[]}
-const APPV='6.4';
+const APPV='6.5';
 const IDB={db:null,open(cb){try{const r=indexedDB.open('nnhesab',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>{IDB.db=r.result;cb()};r.onerror=()=>cb();r.onblocked=()=>cb()}catch(e){cb()}},
 put(v){try{IDB.db&&IDB.db.transaction('k','readwrite').objectStore('k').put(v,'D')}catch(e){}},
 clear(){IDB.delK('D')},
