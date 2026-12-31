@@ -334,7 +334,7 @@ let D,T='home',Q='',PF='c',E,U=null;
 function load(){try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 D=D||{s:{name:'نام شرکت',cur:'؋',lc:'مشتری',li:'جنس'},items:[],parties:[],docs:[],pays:[],exps:[],seq:1,notifs:[]};
 D.ships=D.ships||[];D.projs=D.projs||[];D.users=D.users||[];D.notifs=D.notifs||[]}
-const APPV='6.9';
+const APPV='7.0';
 const IDB={db:null,open(cb){try{const r=indexedDB.open('nnhesab',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>{IDB.db=r.result;cb()};r.onerror=()=>cb();r.onblocked=()=>cb()}catch(e){cb()}},
 put(v){try{IDB.db&&IDB.db.transaction('k','readwrite').objectStore('k').put(v,'D')}catch(e){}},
 clear(){IDB.delK('D')},
@@ -1270,8 +1270,10 @@ $('#pl1').innerHTML='<div class="pk" style="background:linear-gradient(135deg,va
 +(P?'<div class="r m"><span>تلفن</span><b>'+esc(P.phone||'—')+'</b></div><div class="r m"><span>باقی‌داری</span><b class="'+(owes(P)?'bad':'')+'">'+balTxt(P)+'</b></div>'+(P.note?'<div class="m">'+esc(P.note)+'</div>':''):'<div class="m">فروش نقدی؛ پول کامل دریافت می‌شود.</div>')+'</div>'
 +'<div class="c"><b>🔔 اعلان‌های NN حساب</b>'+((D.notifs||[]).slice(0,5).map(n=>'<div class="m" style="padding:5px 0;border-bottom:1px solid var(--ln)"><b>'+esc(n.title)+'</b><br>'+esc(String(n.body||'').replace(/<[^>]*>/g,'').slice(0,90))+'</div>').join('')||'<div class="m">اعلانی نیست.</div>')+'</div>'}
 function posEnd(){const L=D.docs.filter(d=>d.type=='sale'&&d.date==today()).slice().reverse(),A=d=>(d.cur||'AFN')=='AFN',cs=d=>sum(d.lines,l=>l.qty*(l.cost||0)),
-a=sum(L.filter(A),d=>d.total),c=sum(L.filter(A),cs);
-$('#pend').innerHTML='<table class="pt2"><tr><th>ساعت</th><th>فاکتور</th><th>'+esc(D.s.lc)+'</th><th>فروش</th><th>قیمت اصلی</th><th>فایده</th></tr>'+L.slice(0,40).map(d=>'<tr onclick="viewDoc('+d.id+')"><td>'+tmOf(d)+'</td><td>'+d.no+'</td><td>'+esc(pname(d.party))+'</td><td>'+f(d.total)+' '+cs0(d)+'</td><td>'+pxM(f(cs(d)))+'</td><td>'+pxM(f(d.total-cs(d)))+'</td></tr>').join('')+'<tr class="tt"><td colspan="3">جمع امروز</td><td>'+pxM(f(a))+'</td><td>'+pxM(f(c))+'</td><td>'+pxM(f(a-c))+'</td></tr></table>'}
+a=sum(L.filter(A),d=>d.total),c=sum(L.filter(A),cs),
+PY=D.pays.filter(y=>y.date==today()&&y.dir=='in').map(y=>({t:tmOf(y),no:y.no,party:y.party,amt:y.amount,cur:y.cur,id:y.id,py:1})),
+ALL=L.map(d=>({t:tmOf(d),no:d.no,d})).concat(PY).sort((x,y)=>(y.t||'')<(x.t||'')?-1:((y.t||'')>(x.t||'')?1:0));
+$('#pend').innerHTML='<table class="pt2"><tr><th>ساعت</th><th>فاکتور</th><th>'+esc(D.s.lc)+'</th><th>فروش</th><th>قیمت اصلی</th><th>فایده</th></tr>'+ALL.slice(0,40).map(x=>x.py?'<tr style="background:rgba(37,99,235,.08)" onclick="payEdit('+x.id+')"><td>'+(x.t||'')+'</td><td>'+esc(x.no||'')+'</td><td>'+esc(pname(x.party))+'</td><td colspan="3" style="color:#2563eb;font-weight:700">'+f(x.amt)+' '+esc(x.cur=='USD'?'$':cur())+' رسید شد</td></tr>':'<tr onclick="viewDoc('+x.d.id+')"><td>'+(x.t||'')+'</td><td>'+x.no+'</td><td>'+esc(pname(x.d.party))+'</td><td>'+f(x.d.total)+' '+cs0(x.d)+'</td><td>'+pxM(f(cs(x.d)))+'</td><td>'+pxM(f(x.d.total-cs(x.d)))+'</td></tr>').join('')+'<tr class="tt"><td colspan="3">جمع امروز</td><td>'+pxM(f(a))+'</td><td>'+pxM(f(c))+'</td><td>'+pxM(f(a-c))+'</td></tr></table>'}
 const cs0=d=>d.cur=='USD'?'$':'';
 
 /* ===== مرحله ۲: فروش هفته، مصارف، برداشت، بستن حساب ===== */
@@ -1673,10 +1675,11 @@ setTimeout(()=>{posSide();toast('اکنون: '+f(stock(it))+' '+u0);pFocus()},80
 function pxWho(){if(D.s.type!='pharm')return;const c=$('#pcart');if(!c)return;let w=$('#pxwho');if(!w){c.insertAdjacentHTML('beforebegin','<div id="pxwho"></div>');w=$('#pxwho')}
 const p=QP&&D.parties.find(x=>x.id==QP);w.innerHTML='🧾 فروش برای: <b>'+(p?esc(p.name):'مشتری نقدی')+'</b>'+(p&&owes(p)?' <span class="bad">· قرض قبلی: '+pxM(balTxt(p))+'</span>':'')+' <span class="m">· '+CT.length+' قلم</span>'}
 /* --- قرضدارها --- */
-function pxDL(q){q=(q||'').trim();const L=pxDebtors().filter(p=>!q||(p.name+' '+(p.phone||'')).includes(q));
-return L.length?L.map(p=>'<div class="pxc" onclick="pxDebtor('+p.id+')"><div class="pxav" style="background:'+avColor(p.name)+'">'+esc(initial(p.name))+'</div><div class="pxi"><b>'+esc(p.name)+'</b><small>'+esc(p.phone||'شماره ندارد')+(pxLast(p.id)?' · آخرین خرید '+fd(pxLast(p.id)):'')+'</small></div><div class="pxa"><small>قرضدار است</small><b class="bad">'+pxM(balTxt(p))+'</b></div></div>').join(''):'<div class="m" style="padding:20px;text-align:center">'+(q?'کسی پیدا نشد':'هیچ قرضداری نیست 🎉')+'</div>'}
+function pxDL(q,act){q=(q||'').trim();act=act||'pxDebtor';const L=pxDebtors().filter(p=>!q||(p.name+' '+(p.phone||'')).includes(q));
+return L.length?L.map(p=>'<div class="pxc" onclick="'+act+'('+p.id+')"><div class="pxav" style="background:'+avColor(p.name)+'">'+esc(initial(p.name))+'</div><div class="pxi"><b>'+esc(p.name)+'</b><small>'+esc(p.phone||'شماره ندارد')+(pxLast(p.id)?' · آخرین خرید '+fd(pxLast(p.id)):'')+'</small></div><div class="pxa"><small>قرضدار است</small><b class="bad">'+pxM(balTxt(p))+'</b></div></div>').join(''):'<div class="m" style="padding:20px;text-align:center">'+(q?'کسی پیدا نشد':'هیچ قرضداری نیست 🎉')+'</div>'}
+function pxPayPick(){modal('<div class="pxw"><h3>💵 رسید نقدی</h3><div class="m">قرضدار را پیدا کن تا رسید بدهی</div><input id="pxpq" autocomplete="off" oninput="$(\'#pxpl\').innerHTML=pxDL(this.value,\'pxPay\')" placeholder="جستجوی نام یا شماره…"><div id="pxpl">'+pxDL('','pxPay')+'</div><div class="bar"><button class="btn g2" onclick="pxDebtorsPg()">← برگشت</button></div></div>')}
 function pxDebtorsPg(){const A=pxDebtors();
-modal('<div class="pxw"><h3>👥 قرضدارها</h3><div class="pxtop"><input id="pxq" placeholder="جستجوی نام یا شماره…" oninput="$(\'#pxl\').innerHTML=pxDL(this.value)"><button class="btn" onclick="pxNewDebtor()">➕ قرضدار جدید</button><button class="btn g2" onclick="pxRecPg()">🧾 رسیدها</button></div><div id="pxl">'+pxDL('')+'</div><div class="c r" style="margin-top:10px"><b>جمع همهٔ قرض‌ها ('+A.length+' نفر)</b><b class="bad">'+pxM(mny(sum(A,p=>bal(p)),sum(A,p=>balU(p))))+'</b></div><div class="bar"><button class="btn g2" onclick="closeM();pFocus()">بستن</button></div></div>')}
+modal('<div class="pxw"><h3>👥 قرضدارها</h3><div class="pxtop"><input id="pxq" placeholder="جستجوی نام یا شماره…" oninput="$(\'#pxl\').innerHTML=pxDL(this.value)"><button class="btn" onclick="pxNewDebtor()">➕ قرضدار جدید</button><button class="btn" onclick="pxPayPick()">💵 رسید نقدی</button><button class="btn g2" onclick="pxRecPg()">🧾 رسیدها</button></div><div id="pxl">'+pxDL('')+'</div><div class="c r" style="margin-top:10px"><b>جمع همهٔ قرض‌ها ('+A.length+' نفر)</b><b class="bad">'+pxM(mny(sum(A,p=>bal(p)),sum(A,p=>balU(p))))+'</b></div><div class="bar"><button class="btn g2" onclick="closeM();pFocus()">بستن</button></div></div>')}
 function pxDebtor(id){const p=D.parties.find(x=>x.id==id);if(!p)return;
 const rows=D.docs.filter(d=>d.party==id&&d.type=='sale').map(d=>({d:d.date,k:'🧾 بل',t:d.no,a:d.total,id:d.id,y:'d'})).concat(D.pays.filter(y=>y.party==id).map(y=>({d:y.date,k:y.dir=='in'?'💵 رسید':'پرداخت',t:y.no||'',a:y.amount,id:y.id,y:'p'}))).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).slice(0,30);
 modal('<div class="pxw"><h3>'+esc(p.name)+'</h3><div class="m">'+esc(p.phone||'')+(p.addr?' · '+esc(p.addr):'')+'</div>'+(p.note?'<div class="m">'+esc(p.note)+'</div>':'')
