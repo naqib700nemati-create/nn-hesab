@@ -334,7 +334,7 @@ let D,T='home',Q='',PF='c',E,U=null;
 function load(){try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 D=D||{s:{name:'نام شرکت',cur:'؋',lc:'مشتری',li:'جنس'},items:[],parties:[],docs:[],pays:[],exps:[],seq:1,notifs:[]};
 D.ships=D.ships||[];D.projs=D.projs||[];D.users=D.users||[];D.notifs=D.notifs||[]}
-const APPV='7.0';
+const APPV='7.1';
 const IDB={db:null,open(cb){try{const r=indexedDB.open('nnhesab',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>{IDB.db=r.result;cb()};r.onerror=()=>cb();r.onblocked=()=>cb()}catch(e){cb()}},
 put(v){try{IDB.db&&IDB.db.transaction('k','readwrite').objectStore('k').put(v,'D')}catch(e){}},
 clear(){IDB.delK('D')},
@@ -1271,7 +1271,7 @@ $('#pl1').innerHTML='<div class="pk" style="background:linear-gradient(135deg,va
 +'<div class="c"><b>🔔 اعلان‌های NN حساب</b>'+((D.notifs||[]).slice(0,5).map(n=>'<div class="m" style="padding:5px 0;border-bottom:1px solid var(--ln)"><b>'+esc(n.title)+'</b><br>'+esc(String(n.body||'').replace(/<[^>]*>/g,'').slice(0,90))+'</div>').join('')||'<div class="m">اعلانی نیست.</div>')+'</div>'}
 function posEnd(){const L=D.docs.filter(d=>d.type=='sale'&&d.date==today()).slice().reverse(),A=d=>(d.cur||'AFN')=='AFN',cs=d=>sum(d.lines,l=>l.qty*(l.cost||0)),
 a=sum(L.filter(A),d=>d.total),c=sum(L.filter(A),cs),
-PY=D.pays.filter(y=>y.date==today()&&y.dir=='in').map(y=>({t:tmOf(y),no:y.no,party:y.party,amt:y.amount,cur:y.cur,id:y.id,py:1})),
+PY=D.pays.filter(y=>y.date==today()&&y.dir=='in'&&!(y.doc&&D.docs.find(d=>d.id==y.doc&&d.type=='sale'))).map(y=>({t:tmOf(y),no:y.no,party:y.party,amt:y.amount,cur:y.cur,id:y.id,py:1})),
 ALL=L.map(d=>({t:tmOf(d),no:d.no,d})).concat(PY).sort((x,y)=>(y.t||'')<(x.t||'')?-1:((y.t||'')>(x.t||'')?1:0));
 $('#pend').innerHTML='<table class="pt2"><tr><th>ساعت</th><th>فاکتور</th><th>'+esc(D.s.lc)+'</th><th>فروش</th><th>قیمت اصلی</th><th>فایده</th></tr>'+ALL.slice(0,40).map(x=>x.py?'<tr style="background:rgba(37,99,235,.08)" onclick="payEdit('+x.id+')"><td>'+(x.t||'')+'</td><td>'+esc(x.no||'')+'</td><td>'+esc(pname(x.party))+'</td><td colspan="3" style="color:#2563eb;font-weight:700">'+f(x.amt)+' '+esc(x.cur=='USD'?'$':cur())+' رسید شد</td></tr>':'<tr onclick="viewDoc('+x.d.id+')"><td>'+(x.t||'')+'</td><td>'+x.no+'</td><td>'+esc(pname(x.d.party))+'</td><td>'+f(x.d.total)+' '+cs0(x.d)+'</td><td>'+pxM(f(cs(x.d)))+'</td><td>'+pxM(f(x.d.total-cs(x.d)))+'</td></tr>').join('')+'<tr class="tt"><td colspan="3">جمع امروز</td><td>'+pxM(f(a))+'</td><td>'+pxM(f(c))+'</td><td>'+pxM(f(a-c))+'</td></tr></table>'}
 const cs0=d=>d.cur=='USD'?'$':'';
