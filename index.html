@@ -1271,7 +1271,7 @@ $('#pl1').innerHTML='<div class="pk" style="background:linear-gradient(135deg,va
 +'<div class="c"><b>🔔 اعلان‌های NN حساب</b>'+((D.notifs||[]).slice(0,5).map(n=>'<div class="m" style="padding:5px 0;border-bottom:1px solid var(--ln)"><b>'+esc(n.title)+'</b><br>'+esc(String(n.body||'').replace(/<[^>]*>/g,'').slice(0,90))+'</div>').join('')||'<div class="m">اعلانی نیست.</div>')+'</div>'}
 function posEnd(){const L=D.docs.filter(d=>d.type=='sale'&&d.date==today()).slice().reverse(),A=d=>(d.cur||'AFN')=='AFN',cs=d=>sum(d.lines,l=>l.qty*(l.cost||0)),
 a=sum(L.filter(A),d=>d.total),c=sum(L.filter(A),cs),
-PY=D.pays.filter(y=>y.date==today()&&y.dir=='in'&&!(y.doc&&D.docs.find(d=>d.id==y.doc&&d.type=='sale'))).map(y=>({t:tmOf(y),no:y.no,party:y.party,amt:y.amount,cur:y.cur,id:y.id,py:1})),
+PY=D.pays.filter(y=>y.date==today()&&y.dir=='in'&&isRealPay(y)).map(y=>({t:tmOf(y),no:y.no,party:y.party,amt:y.amount,cur:y.cur,id:y.id,py:1})),
 ALL=L.map(d=>({t:tmOf(d),no:d.no,d})).concat(PY).sort((x,y)=>(y.t||'')<(x.t||'')?-1:((y.t||'')>(x.t||'')?1:0));
 $('#pend').innerHTML='<table class="pt2"><tr><th>ساعت</th><th>فاکتور</th><th>'+esc(D.s.lc)+'</th><th>فروش</th><th>قیمت اصلی</th><th>فایده</th></tr>'+ALL.slice(0,40).map(x=>x.py?'<tr style="background:rgba(37,99,235,.08)" onclick="payEdit('+x.id+')"><td>'+(x.t||'')+'</td><td>'+esc(x.no||'')+'</td><td>'+esc(pname(x.party))+'</td><td colspan="3" style="color:#2563eb;font-weight:700">'+f(x.amt)+' '+esc(x.cur=='USD'?'$':cur())+' رسید شد</td></tr>':'<tr onclick="viewDoc('+x.d.id+')"><td>'+(x.t||'')+'</td><td>'+x.no+'</td><td>'+esc(pname(x.d.party))+'</td><td>'+f(x.d.total)+' '+cs0(x.d)+'</td><td>'+pxM(f(cs(x.d)))+'</td><td>'+pxM(f(x.d.total-cs(x.d)))+'</td></tr>').join('')+'<tr class="tt"><td colspan="3">جمع امروز</td><td>'+pxM(f(a))+'</td><td>'+pxM(f(c))+'</td><td>'+pxM(f(a-c))+'</td></tr></table>'}
 const cs0=d=>d.cur=='USD'?'$':'';
@@ -1627,6 +1627,7 @@ function pxCreditCalc(s){const A=d=>(d.cur||'AFN')=='AFN',sd=D.docs.filter(d=>d.
 const cr=sum(sd,d=>Math.max(0,d.total-(+d.paid||0)))-sum(rd,d=>Math.max(0,d.total-(+d.paid||0)));
 const cash=sum(sd,d=>Math.min(d.total,+d.paid||0))-sum(rd,d=>Math.min(d.total,+d.paid||0));
 return {cr:Math.round(cr*100)/100,cash:Math.round(cash*100)/100}}
+const isRealPay=y=>!y.doc&&!y.proj&&!y.ln&&!y.nc;
 const PXWD=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
 const pxLast=id=>{const a=D.docs.filter(d=>d.party==id&&d.type=='sale').map(d=>d.date).sort();return a.length?a[a.length-1]:''};
 const pxDebtors=()=>D.parties.filter(p=>p.type=='c'&&owes(p)).sort((a,b)=>bal(b)-bal(a));
@@ -1646,7 +1647,7 @@ if(!PXSTATS||$('#pxstatbtn'))return;
 const btn='<button class="pxb pst" id="pxstatbtn" onclick="pxStatsPg()">📊 آمار روزمره</button>';
 const week=$('#pxweek');if(week)week.insertAdjacentHTML('afterend',btn);
 else{const eyeBtn=$('#pr1 button[onclick="pxEye()"]'),eb=eyeBtn?eyeBtn.parentElement:null;if(eb)eb.insertAdjacentHTML('afterend',btn);else $('#pr1').insertAdjacentHTML('afterbegin',btn)}}
-function pxTodayPays(){const t=today(),py=D.pays.filter(y=>y.date==t),inT=sum(py.filter(y=>y.dir=='in'&&(y.cur||'AFN')=='AFN'),y=>y.amount),outT=sum(py.filter(y=>y.dir!='in'&&(y.cur||'AFN')=='AFN'),y=>y.amount);
+function pxTodayPays(){const t=today(),py=D.pays.filter(y=>y.date==t&&isRealPay(y)),inT=sum(py.filter(y=>y.dir=='in'&&(y.cur||'AFN')=='AFN'),y=>y.amount),outT=sum(py.filter(y=>y.dir!='in'&&(y.cur||'AFN')=='AFN'),y=>y.amount);
 if(!py.length)return '';
 return '<div class="c" style="border-right:3px solid #2563eb"><small>💵 رسید قرض امروز (جدا از فروش)</small><b style="color:#2563eb">'+pxM(f(inT)+' '+cur())+'</b>'+(outT?'<div class="m">پرداخت به تمویل‌کننده: '+pxM(f(outT)+' '+cur())+'</div>':'')+'<div class="m">تعداد: '+py.length+'</div></div>'}
 function pxTodayCredit(){const cc=pxCreditCalc(today());if(cc.cr<=0.005)return '';
@@ -1691,7 +1692,7 @@ function pxPay(i){const p=D.parties.find(x=>x.id==i),b=Math.max(0,Math.round(bal
 if(v.cur!='USD'&&v.amount>bal(p)+0.005&&!confirm('مبلغ از قرض بیشتر است. ادامه بدهم؟'))return false;
 D.pays.push({id:id(),no:nextNo('ر-'),date:today(),party:i,dir:'in',amount:Math.round(v.amount*100)/100,cur:v.cur=='USD'?'USD':'AFN',note:v.note});setTimeout(()=>{posSide();pxDebtor(i)},80)})}
 function pxEditP(i){const p=D.parties.find(x=>x.id==i);form('✏️ ویرایش مشخصات',[{k:'name',l:'نام',v:p.name},{k:'phone',l:'شماره تماس',t:'tel',v:p.phone},{k:'addr',l:'آدرس',v:p.addr},{k:'note',l:'یادداشت',v:p.note}],v=>{if(!v.name){toast('نام را بنویسید');return false}Object.assign(p,v);setTimeout(()=>{posSide();pxDebtor(i)},80)})}
-function pxRecPg(){const R=D.pays.filter(y=>y.dir=='in').slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).slice(0,40);
+function pxRecPg(){const R=D.pays.filter(y=>y.dir=='in'&&isRealPay(y)).slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).slice(0,40);
 modal('<div class="pxw"><h3>🧾 رسیدها (پولی که گرفته‌ای)</h3>'+(R.map(y=>{const p=D.parties.find(x=>x.id==y.party);return '<div class="pxc" onclick="payEdit('+y.id+')"><div class="pxi"><b>'+esc(p?p.name:'—')+'</b><small>'+fd(y.date)+' · '+esc(y.no||'')+(y.note?' · '+esc(y.note):'')+'</small></div><div class="pxa"><b>'+pxM(f(y.amount)+' '+(y.cur=='USD'?'$':cur()))+'</b></div></div>'}).join('')||'<div class="m" style="padding:20px;text-align:center">رسیدی ثبت نشده.</div>')+'<div class="bar"><button class="btn g2" onclick="pxDebtorsPg()">← برگشت به قرضدارها</button></div></div>')}
 /* --- کمبودی‌ها --- */
 function pxShortPg(){const L=D.items.filter(pxNeed).map(i=>({i,s:stock(i)})).sort((a,b)=>a.s-b.s);
@@ -1704,7 +1705,7 @@ function pxWeekCard(){const w=posWeek(),mx=Math.max(1,...w.map(x=>x.tot)),H=pxHi
 return '<div class="c" id="pxweek"><b>📅 فروش هفته (شنبه تا جمعه)</b><div class="m">روی هر روز بزن تا همهٔ فروش آن روز را ببینی</div>'+w.map(x=>'<div class="pxwd'+(x.now?' now':'')+(x.fut?' fut':'')+'" onclick="pxDay(\''+x.s+'\')"><div class="r m"><span>'+x.n+' · '+fd(x.s).split('/').slice(1).join('/')+'</span><span>'+pxM(f(x.tot))+' <small>('+x.c+')</small></span></div><div class="pcb" style="background:var(--ln);width:100%"><i style="background:var(--ac);width:'+(H?0:Math.max(0,x.tot)/mx*100)+'%"></i></div></div>').join('')+'<div class="r" style="margin-top:6px"><b>جمع هفته</b><b>'+pxM(f(sum(w,x=>x.tot))+' '+cur())+'</b></div></div>'}
 function pxWeekMove(){const cs=[...document.querySelectorAll('#pr1 .c')],wk=cs.find(c=>c.textContent.includes('فروش هفته')),sk=cs.find(c=>c.textContent.includes('موجودی گدام'));if(wk)wk.remove();const h=pxWeekCard();if(sk)sk.insertAdjacentHTML('afterend',h);else{const a=$('#pr1');if(a)a.insertAdjacentHTML('beforeend',h)}}
 function pxDay(s){const sd=D.docs.filter(d=>d.date==s&&d.type=='sale'),rd=D.docs.filter(d=>d.date==s&&d.type=='return'),tot=sum(sd.filter(pAF),d=>d.total)-sum(rd.filter(pAF),d=>d.total),cost=sum(sd.filter(pAF),pCst)-sum(rd.filter(pAF),pCst),wd=PXWD[(new Date(s+'T00:00:00Z').getUTCDay()+1)%7],A=sd.concat(rd).sort((a,b)=>(tmOf(b)||'')<(tmOf(a)||'')?-1:1);
-const py=D.pays.filter(y=>y.date==s),pyIn=py.filter(y=>y.dir=='in'),pyOut=py.filter(y=>y.dir!='in'),pyInT=sum(pyIn.filter(y=>(y.cur||'AFN')=='AFN'),y=>y.amount),pyOutT=sum(pyOut.filter(y=>(y.cur||'AFN')=='AFN'),y=>y.amount),cc=pxCreditCalc(s);
+const py=D.pays.filter(y=>y.date==s&&isRealPay(y)),pyIn=py.filter(y=>y.dir=='in'),pyOut=py.filter(y=>y.dir!='in'),pyInT=sum(pyIn.filter(y=>(y.cur||'AFN')=='AFN'),y=>y.amount),pyOutT=sum(pyOut.filter(y=>(y.cur||'AFN')=='AFN'),y=>y.amount),cc=pxCreditCalc(s);
 modal('<div class="pxw"><h3>📅 '+wd+' · '+fd(s)+'</h3><div class="pxsum"><div><small>فروش</small><b>'+pxM(f(tot)+' '+cur())+'</b></div><div><small>فایدهٔ تخمینی</small><b>'+pxM(f(tot-cost)+' '+cur())+'</b></div><div><small>تعداد بل</small><b>'+sd.length+'</b></div></div>'
 +(cc.cr>0.005?'<div class="pxsum" style="margin-top:4px"><div><small>نقد گرفته‌شده</small><b style="color:#17a957">'+pxM(f(cc.cash)+' '+cur())+'</b></div><div><small>⚠️ قرض داده‌شده (هنوز نگرفته)</small><b style="color:#c81e45">'+pxM(f(cc.cr)+' '+cur())+'</b></div></div>':'')
 +(py.length?'<div class="pxsum" style="margin-top:4px"><div><small>💵 رسید قرض (جدا از فروش)</small><b style="color:#2563eb">'+pxM(f(pyInT)+' '+cur())+'</b></div>'+(pyOutT?'<div><small>پرداخت به تمویل‌کننده</small><b>'+pxM(f(pyOutT)+' '+cur())+'</b></div>':'')+'<div><small>تعداد رسید</small><b>'+py.length+'</b></div></div>':'')
